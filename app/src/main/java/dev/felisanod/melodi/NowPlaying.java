@@ -98,7 +98,7 @@ final class NowPlaying {
         status.setVisibility(s.isEmpty()?View.GONE:View.VISIBLE);
     }
     void back(){
-        if(YoutubeId.valid(app.current)){
+        if(app.video!=null||app.videoFailed){
             app.release();app.current="";app.title.setText("Nothing playing");app.resetProgress();
         }
         hide();

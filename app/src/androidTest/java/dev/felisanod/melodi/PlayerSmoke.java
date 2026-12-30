@@ -13,9 +13,15 @@ public final class PlayerSmoke extends Instrumentation {
     private final String scratch="smoke-"+System.nanoTime();
     private static final String KEY="yt:jNQXAC9IVRw";
 
-    @Override public void onCreate(Bundle args){super.onCreate(args);start();}
+    private boolean background;
+    @Override public void onCreate(Bundle args){
+        super.onCreate(args);
+        background=args!=null&&"true".equals(args.getString("background"));
+        start();
+    }
 
     @Override public void onStart(){
+        if(background){new BackgroundCheck(this).run();return;}
         Bundle result=new Bundle();
         try{
             app=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class)

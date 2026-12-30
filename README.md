@@ -2,6 +2,14 @@
 
 Native Java music player for Android 8 and later. Adapted from the supplied Melody web project, including its launcher artwork and YouTube Music catalog parsing. The library, controls, queue and lyrics are native. Only the visible [YouTube IFrame Player](https://developers.google.com/youtube/iframe_api_reference) uses Android System WebView. No deployment of the web app is required.
 
+## Background playback
+
+Play a local file, a downloaded copy or an authorized direct HTTPS audio stream. Melodi keeps native audio playing after you leave the app or lock the phone. Android's media session provides play, pause, previous, next and seek controls for seekable audio. Headphone disconnection pauses playback. A paused session closes after 15 minutes. You can stop playback earlier from the notification or set a sleep timer in Settings.
+
+For a catalog result, select **Link my audio for background play**. Choose your own audio file or select a track you already added to Melodi. A linked entry shows ♫ and plays your chosen source using the catalog title and lyric lookup. To change it, open the saved track menu and select **Link or change my audio**. Unlinking restores video playback and keeps your audio file.
+
+When autoplay is enabled, a mixed queue skips video-only entries while the screen is off or Melodi is in the background. Playback stops if there is no eligible track left. A regular YouTube entry needs the visible embedded player. Locking the screen pauses that player. The app never converts a video into an audio stream.
+
 ## Listen
 
 - **Explore → Search catalog** opens YouTube Music search and suggestions. Filter by song, artist, album, playlist or video. You can also browse charts, home, moods and genres. Select a song and choose **Play in Melodi**. Alternatively use **Explore → Play YouTube link** to paste a video URL.
@@ -16,7 +24,7 @@ Native Java music player for Android 8 and later. Adapted from the supplied Melo
 
 ## Limits and privacy
 
-The unofficial YouTube Music metadata endpoint can change or become unavailable. Search suggestions send the query to YouTube Music as you type in the catalog dialog. Personal library filtering stays local. YouTube serves the embedded player, including any ads and access checks. The app does not sign in to your YouTube account or synchronize remote libraries. An automatic lyric lookup can return no match or the wrong version. Automatic lookup preferences are preserved on the device when restoring a backup. Activity recreation can interrupt playback and transfers. There is no persistent foreground service.
+The unofficial YouTube Music metadata endpoint can change or become unavailable. Search suggestions send the query to YouTube Music as you type in the catalog dialog. Personal library filtering stays local. YouTube serves the embedded player, including any ads and access checks. The app does not sign in to your YouTube account or synchronize remote libraries. An automatic lyric lookup can return no match or the wrong version. Automatic lookup preferences are preserved on the device when restoring a backup. The native audio service survives activity recreation. Android can still stop playback if the process is killed. Activity recreation can interrupt YouTube playback and downloads.
 
 ## Build
 
@@ -31,12 +39,18 @@ On a connected, unlocked Android test phone, install both debug and AndroidTest 
 adb shell am instrument -w dev.felisanod.melodi.test/dev.felisanod.melodi.PlayerSmoke
 ```
 
+For a separate lock-screen check, start the following command on an unlocked test device. Turn off the screen at `READY_FOR_SCREEN_OFF` and leave it off until the check finishes. The runner uses temporary silent WAV files. It checks the media session, mixed queue, sleep timer and playback position.
+
+```sh
+adb shell am instrument -w -e background true dev.felisanod.melodi.test/dev.felisanod.melodi.PlayerSmoke
+```
+
 ## Standalone tests
 
 Use JDK 17 with org.json 20240303 in json.jar. Run in a scratch directory with the source repository as REPO. Omit the live argument for offline fixture tests.
 
 ```sh
-javac -cp json.jar -d classes "$REPO"/tests/*.java "$REPO"/app/src/main/java/dev/felisanod/melodi/{Catalog,Streams,Lyrics,YoutubeId}.java
+javac -cp json.jar -d classes "$REPO"/tests/*.java "$REPO"/app/src/main/java/dev/felisanod/melodi/{AudioQueue,Catalog,Streams,Lyrics,YoutubeId}.java
 java -cp classes:json.jar dev.felisanod.melodi.PlayerChecks
 java -cp classes:json.jar dev.felisanod.melodi.Checks live
 keytool -genkeypair -keystore tone.p12 -storepass testing -alias localhost -keyalg RSA -validity 2 -dname CN=localhost -ext SAN=ip:127.0.0.1

@@ -20,7 +20,7 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 
 @SuppressWarnings("deprecation")
-public class MainActivity extends Activity {
+public class MainActivity extends Activity implements PlaybackService.Listener {
     int BG=0xff101012, PANEL=0xff232327, RED=0xffff5c57, WHITE=-1, MUTED=0xffbcbcc5;
     final ArrayList<String> library=new ArrayList<>(), queue=new ArrayList<>(), history=new ArrayList<>();
     final Handler handler=new Handler(Looper.getMainLooper());
@@ -36,12 +36,23 @@ public class MainActivity extends Activity {
     TextView title, toggle, clock, lyrics, mode;
     SeekBar seek;
     EditText search;
-    MediaPlayer player;
+    PlaybackService service;
+    boolean bound, nativeSelected;
+    String linkTarget;
     boolean ready, repeat;
     String current="", tab="Library";
     TreeMap<Integer,String> lines=new TreeMap<>();
-    AudioManager audio;
-    AudioFocusRequest focus;
+    private final ServiceConnection connection=new ServiceConnection(){
+        public void onServiceConnected(ComponentName name,IBinder binder){
+            service=((PlaybackService.Connection)binder).service();
+            service.listener=MainActivity.this;
+            if(!service.track.isEmpty()||nativeSelected)audioChanged();
+        }
+        public void onServiceDisconnected(ComponentName name){
+            service=null;ready=false;
+            if(nativeSelected)toggle.setText("Play");
+        }
+    };
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
     LinearLayout box(boolean vertical){
         LinearLayout b=new LinearLayout(this);
@@ -87,11 +98,12 @@ public class MainActivity extends Activity {
         read("songs",library); read("queue",queue); read("history",history);
         // Saved YouTube links from 1.1 also appear in the native library.
         for(String key:prefs.getAll().keySet())if(YoutubeId.valid(key)&&!library.contains(key))library.add(key);
-        audio=getSystemService(AudioManager.class);
-        focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            .setOnAudioFocusChangeListener(change->{if(change<0)pause();}).build();
+        repeat=prefs.getBoolean("repeat",false);
+        if(state!=null){
+            linkTarget=state.getString("linkTarget");
+            lyricTarget=state.getString("lyricTarget");
+        }
+        if(prefs.getLong("sleepUntil",0)<=System.currentTimeMillis())prefs.edit().remove("sleepUntil").apply();
         boolean wide=getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         root=box(!wide); root.setBackgroundColor(BG);root.setPadding(dp(12),dp(8),dp(12),dp(8));
         if(Build.VERSION.SDK_INT>=35)root.setOnApplyWindowInsetsListener((v,i)->{
@@ -137,7 +149,7 @@ public class MainActivity extends Activity {
         title.setOnClickListener(v->{if(!current.isEmpty())now.open(video!=null||videoFailed);});
         lyrics.setOnClickListener(v->{
             if(current.isEmpty())return;
-            if(!now.shown()&&!lines.isEmpty())now.open(YoutubeId.valid(current));
+            if(!now.shown()&&!lines.isEmpty())now.open(video!=null||videoFailed);
             else lyricOptions();
         });
         LinearLayout progress=box(false); card.addView(progress);
@@ -158,18 +170,24 @@ public class MainActivity extends Activity {
         toggle=action(controls,"Play",v->{
             if(videoFailed)play(current);
             else if(video!=null)video.toggle();
-            else if(player==null){if(!current.isEmpty())play(current);else step(1);}
-            else if(ready){if(player.isPlaying())pause(); else start();}
+            else if(service!=null&&!service.track.isEmpty())service.toggle();
+            else if(!current.isEmpty())play(current);
+            else step(1);
         });
         surface(toggle,RED); toggle.setTextColor(BG);
         action(controls,"Next",v->step(1));
-        action(controls,"Loop",v->{repeat=!repeat; ((TextView)v).setTextColor(repeat?RED:WHITE);});
+        action(controls,"Loop",v->{
+            repeat=!repeat;prefs.edit().putBoolean("repeat",repeat).apply();
+            ((TextView)v).setTextColor(repeat?RED:WHITE);
+        }).setTextColor(repeat?RED:WHITE);
         search.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
             public void onTextChanged(CharSequence s,int a,int b,int c){}
             public void afterTextChanged(Editable s){render();}
         });
-        render(); handler.post(tick);
+        render();
+        bound=bindService(new Intent(this,PlaybackService.class),connection,BIND_AUTO_CREATE);
+        scheduleVideoTimer();
     }
     String description(String id){return prefs.getString("desc"+id,prefs.getString(id,"YouTube"));}
     String name(String id){
@@ -189,7 +207,7 @@ public class MainActivity extends Activity {
                 tab.equals("Most played")&&plays(id)==0||tab.equals("Online")&&!online(id)&&!YoutubeId.valid(id))continue;
             if(tab.equals("Liked")&&!liked(id)||!name(id).toLowerCase(Locale.ROOT).contains(q))continue;
             LinearLayout row=box(false); rows.addView(row,-1,dp(58));
-            TextView song=label(row,(YoutubeId.valid(id)?"▶ ":offline(id).exists()?"↓ ":online(id)?"↗ ":"")+name(id),16,id.equals(current)?RED:WHITE,true);
+            TextView song=label(row,(YoutubeId.valid(id)?(linked(id)?"♫ ":"▶ "):offline(id).exists()?"↓ ":online(id)?"↗ ":"")+name(id),16,id.equals(current)?RED:WHITE,true);
             song.setOnClickListener(v->play(id));
             song.setOnLongClickListener(v->{options(id);return true;});
             TextView heart=label(row,liked(id)?"♥":"♡",24,liked(id)?RED:MUTED,false);
@@ -208,10 +226,10 @@ public class MainActivity extends Activity {
         }
     }
     void options(String id){
-        new AlertDialog.Builder(this).setTitle(name(id)).setItems(new String[]{"Play next","Move to end","Remove from queue","Remove from library","Add to playlist","Remove from this playlist","Download / clear offline copy","Find in YouTube Music","Play similar","Rename track"},(d,i)->{
+        new AlertDialog.Builder(this).setTitle(name(id)).setItems(new String[]{"Play next","Move to end","Remove from queue","Remove from library","Add to playlist","Remove from this playlist",YoutubeId.valid(id)?"Link or change my audio":"Download / clear offline copy","Find in YouTube Music","Play similar","Rename track"},(d,i)->{
             if(i==4){if(YoutubeId.valid(id))saveVideo(id,true);playlists(id);return;}
             if(i==5){if(tab.startsWith("Mix · "))editList(tab,id,false);else note("Open a playlist first");return;}
-            if(i==6){download(id);return;}
+            if(i==6){if(YoutubeId.valid(id))chooseCopy(id);else download(id);return;}
             if(i==7){catalog(name(id),name(id),1);return;}
             if(i==8){if(YoutubeId.valid(id))radio(id);else similar(id);return;}
             if(i==9){input("Track name",name(id),n->{prefs.edit().putString("name"+id,n).apply();if(current.equals(id))title.setText(n);render();});return;}
@@ -220,6 +238,7 @@ public class MainActivity extends Activity {
             if(i==0)queue.add(queue.indexOf(current)+1,id);
             if(i==1)queue.add(id);
             if(i==3){
+                unlinkReferences(id);
                 library.remove(id); history.remove(id); offline(id).delete();
                 for(String key:prefs.getAll().keySet())if(key.startsWith("Mix · "))editList(key,id,false);
                 if(id.equals(current)){release(); current=""; title.setText("Nothing playing");resetProgress();}
@@ -240,6 +259,24 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
         if(result!=RESULT_OK||data==null)return;
+        if(request==5){
+            String key=linkTarget;linkTarget=null;
+            if(!YoutubeId.valid(key)||data.getData()==null)return;
+            try{
+                Uri uri=data.getData();
+                getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                String id=uri.toString();
+                if(!library.contains(id)){
+                    try(Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
+                        String label=c!=null&&c.moveToFirst()?c.getString(0):name(key);
+                        prefs.edit().putString("name"+id,label).apply();
+                    }
+                    library.add(id);
+                }
+                linkCopy(key,id);
+            }catch(Exception ex){note("Could not open that audio file");}
+            return;
+        }
         if(request==3||request==4){backup(request,data.getData());return;}
         if(request==2){
             String id=lyricTarget; Uri uri=data.getData();
@@ -284,48 +321,75 @@ public class MainActivity extends Activity {
         play(queue.get(index<0?0:Math.floorMod(index+delta,queue.size())));
     }
     void release(){
-        ready=false;lyricGeneration++;
+        detachPlayer();
+        if(service!=null&&!service.track.isEmpty())service.stop();
+        setMediaController(null);
+    }
+    void detachPlayer(){
+        ready=false;nativeSelected=false;lyricGeneration++;
         if(video!=null){video.close();video=null;}
         videoFailed=false;videoStarted=false;
-        if(now!=null)now.hide();
-        if(player!=null){player.release();player=null;}
-        audio.abandonAudioFocusRequest(focus);toggle.setText("Play");
+        now.hide();toggle.setText("Play");
     }
     void resetProgress(){
         position=0;duration=0;lines=new TreeMap<>();
         seek.setEnabled(false);seek.setProgress(0);clock.setText("0:00 / 0:00");lyrics.setText("Choose a track to see lyrics");
     }
-    void play(String id){
-        boolean expanded=now.shown()&&video==null&&!videoFailed;
-        release();resetProgress();current=id;
-        if(!queue.contains(id))queue.add(id);
+    void selectTrack(String id){
+        ready=false;lyricGeneration++;resetProgress();current=id;
         toggle.setText("…");
-        title.setText(name(id));
+        title.setText((linked(id)?"♫ ":"")+name(id));
         lyricOffset=prefs.getInt("offset"+id,0);
         setLyrics(Lyrics.parse(prefs.getString("text"+id,"")),"Imported lyrics");
         if(lines.isEmpty())setLyrics(lines,"Waiting for playback…");
-        if(YoutubeId.valid(id)){playVideo(id);return;}
+    }
+    void play(String id){
+        boolean useVideo=YoutubeId.valid(id)&&!linked(id);
+        boolean expanded=now.shown()&&nativeSelected;
+        if(useVideo)release();else detachPlayer();
+        if(!queue.contains(id))queue.add(id);
+        selectTrack(id);
+        if(useVideo){playVideo(id);return;}
+        nativeSelected=true;
         if(expanded)now.open(false);
-        player=new MediaPlayer();
-        player.setOnPreparedListener(p->{
-            if(p!=player)return;
-            ready=true;updateClock(0,p.getDuration());start();
-            recordPlay(id);findLyrics(false);
-        });
-        player.setOnCompletionListener(p->{
-            if(p!=player)return;
-            if(repeat){p.seekTo(0);start();}
-            else if(canAdvance())step(1);
-            else release();
-        });
-        player.setOnErrorListener((p,a,b)->{if(p==player)failed();return true;});
+        save();
         try{
-            if(offline(id).isFile())player.setDataSource(offline(id).getAbsolutePath());
-            else if(online(id))player.setDataSource(Streams.checked(id).toString());
-            else player.setDataSource(this,Uri.parse(id));
-            player.prepareAsync();
+            startForegroundService(new Intent(this,PlaybackService.class)
+                .setAction(PlaybackService.PLAY_TRACK).putExtra("id",id));
+        }catch(RuntimeException e){
+            nativeSelected=false;toggle.setText("Play");note("Open Melodi to start playback");
         }
-        catch(Exception e){failed();}
+    }
+    @Override public boolean canDisplayVideo(){
+        return foreground&&hasWindowFocus()&&getSystemService(PowerManager.class).isInteractive()
+            &&!getSystemService(KeyguardManager.class).isKeyguardLocked();
+    }
+    @Override public void displayVideo(String key){if(canDisplayVideo())play(key);}
+    @Override public void audioChanged(){
+        if(service==null||video!=null||videoFailed)return;
+        if(service.track.isEmpty()){
+            setMediaController(null);
+            if(nativeSelected){
+                nativeSelected=false;ready=false;lyricGeneration++;
+                toggle.setText("Play");seek.setEnabled(false);
+            }
+            return;
+        }
+        setMediaController(service.controller());
+        if(!current.equals(service.track)||!nativeSelected){
+            selectTrack(service.track);
+            nativeSelected=true;
+        }
+        boolean loading=!ready;
+        ready=service.prepared;
+        toggle.setText(!ready?"…":service.playing()?"Pause":"Play");
+        if(ready){
+            updateClock(service.position(),service.duration());
+            if(loading){
+                history.clear();read("history",history);render();now.refresh();
+                findLyrics(false);
+            }
+        }
     }
     boolean canAdvance(){
         int index=queue.indexOf(current);
@@ -335,13 +399,6 @@ public class MainActivity extends Activity {
         prefs.edit().putInt("plays"+id,plays(id)+1).apply();
         history.remove(id);history.add(0,id);save();render();
     }
-    void failed(){release();note("Cannot play this file. Check its format or location.");}
-    void start(){
-        if(audio.requestAudioFocus(focus)==AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
-            player.start();speed();toggle.setText("Pause");
-        }else note("Audio is busy");
-    }
-    void pause(){if(ready&&player.isPlaying()){player.pause();toggle.setText("Play");}}
     String time(int ms){return String.format(Locale.ROOT,"%d:%02d",ms/60000,ms/1000%60);}
     void playVideo(String key){
         now.open(true);
@@ -403,7 +460,7 @@ public class MainActivity extends Activity {
     void seekTo(int ms){
         int target=Math.max(0,Math.min(duration,ms));
         if(video!=null)video.seek(target);
-        else if(ready)player.seekTo(target);
+        else if(ready&&service!=null)service.seek(target);
         updateClock(target,duration);
     }
     void updateClock(int pos,int total){
@@ -501,7 +558,7 @@ public class MainActivity extends Activity {
             "Automatic lyrics · "+(automatic(yt)?"On":"Off"),"Retry online lookup",
             yt?(prefs.contains(id)?"Unsave track":"Save track"):"Add to playlist","Settings"},i->{
             if(!id.equals(current))return;
-            if(i==0)now.open(yt);
+            if(i==0)now.open(video!=null||videoFailed);
             if(i==1)input("Search LRCLIB · Artist - Title",Lyrics.Track.from(yt?description(id):name(id)).label(),s->{
                 if(id.equals(current))lookup(id,s,true);
             });
@@ -526,24 +583,33 @@ public class MainActivity extends Activity {
     }
     final Runnable tick=new Runnable(){
         public void run(){
-            if(ready)updateClock(player.getCurrentPosition(),player.getDuration());
+            if(ready&&service!=null)updateClock(service.position(),service.duration());
             else if(video!=null&&foreground)video.poll();
             handler.postDelayed(this,video!=null||ready?250:500);
         }
     };
     @Override protected void onResume(){
         super.onResume();foreground=true;
+        handler.removeCallbacks(tick);handler.post(tick);
         if(video!=null)video.foreground(true);
     }
     @Override protected void onPause(){
-        foreground=false;
+        foreground=false;handler.removeCallbacks(tick);
         if(video!=null)video.foreground(false);
         super.onPause();
     }
     @Override public void onBackPressed(){
         if(now.shown())now.back();else super.onBackPressed();
     }
-    protected void onDestroy(){workers.shutdownNow();handler.removeCallbacksAndMessages(null);release();super.onDestroy();}
+    @Override protected void onSaveInstanceState(Bundle state){
+        state.putString("linkTarget",linkTarget);state.putString("lyricTarget",lyricTarget);
+        super.onSaveInstanceState(state);
+    }
+    @Override protected void onDestroy(){
+        if(service!=null&&service.listener==this)service.listener=null;
+        if(bound)unbindService(connection);
+        workers.shutdownNow();handler.removeCallbacksAndMessages(null);detachPlayer();super.onDestroy();
+    }
 
     final ExecutorService workers=Executors.newFixedThreadPool(3);
     <T> void runJob(Callable<T> job,Consumer<T> done,Runnable error){
@@ -634,8 +700,8 @@ public class MainActivity extends Activity {
         if(!YoutubeId.valid(key)){note("Invalid YouTube track");return;}
         boolean saved=prefs.contains(key);
         String name=description.split("\n")[0];
-        menu(name,new String[]{"Play in Melodi","Add to queue","Start radio","Related playlists","Share link",
-            saved?"Remove from saved tracks":"Save to Library"},j->{
+        menu(name,new String[]{linked(key)?"Play my linked audio":"Play in Melodi","Add to queue","Start radio","Related playlists","Share link",
+            saved?"Remove from saved tracks":"Save to Library",linked(key)?"Change linked audio":"Link my audio for background play"},j->{
             remember(key,description);
             if(j==0)play(key);
             if(j==1){
@@ -647,7 +713,48 @@ public class MainActivity extends Activity {
             if(j==4)startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_TEXT,"https://music.youtube.com/watch?v="+id),"Share"));
             if(j==5)saveVideo(key,!saved);
+            if(j==6)chooseCopy(key);
         });
+    }
+    boolean linked(String key){
+        return YoutubeId.valid(key)&&!PlaybackService.source(prefs,key).isEmpty();
+    }
+    void unlinkReferences(String id){
+        SharedPreferences.Editor edit=prefs.edit().remove("copy:"+id);
+        for(Map.Entry<String,?> item:prefs.getAll().entrySet()){
+            if(item.getKey().startsWith("copy:")&&id.equals(item.getValue())){
+                if(item.getKey().equals("copy:"+current))release();
+                edit.remove(item.getKey());
+            }
+        }
+        edit.apply();
+    }
+    void chooseCopy(String key){
+        ArrayList<String> audio=new ArrayList<>();
+        ArrayList<String> labels=new ArrayList<>();
+        labels.add("Choose an audio file…");
+        if(linked(key))labels.add("Unlink and use YouTube video");
+        int offset=labels.size();
+        for(String id:library){
+            if(!YoutubeId.valid(id)&&!PlaybackService.source(prefs,id).isEmpty()){
+                audio.add(id);labels.add(name(id));
+            }
+        }
+        menu("Play your own copy of "+name(key),labels.toArray(new String[0]),i->{
+            if(i==0){
+                linkTarget=key;
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"),5);
+            }else if(i<offset){
+                if(key.equals(current))release();
+                prefs.edit().remove("copy:"+key).apply();render();note("Audio unlinked");
+            }else linkCopy(key,audio.get(i-offset));
+        });
+    }
+    void linkCopy(String key,String id){
+        if(!YoutubeId.valid(key)||YoutubeId.valid(id)||PlaybackService.source(prefs,id).isEmpty())return;
+        prefs.edit().putString("copy:"+key,id).apply();
+        saveVideo(key,true);play(key);
     }
     void savedTracks(){
         ArrayList<String> keys=new ArrayList<>();
@@ -719,7 +826,7 @@ public class MainActivity extends Activity {
         },fallback);
     }
     boolean online(String id){return id.startsWith("https://");}
-    File offline(String id){return new File(getFilesDir(),UUID.nameUUIDFromBytes(id.getBytes(java.nio.charset.StandardCharsets.UTF_8))+".audio");}
+    File offline(String id){return PlaybackService.offline(this,id);}
     void showTab(String t){tab=t;search.setText("");render();}
     void streams(){
         menu("Your audio library",new String[]{"Play HTTPS audio URL","Import HTTPS M3U playlist","Online tracks","Downloads","Add local music"},i->{
@@ -836,11 +943,16 @@ public class MainActivity extends Activity {
         if(list.isEmpty()){note("No tracks yet");return;}
         queue.clear();queue.addAll(list);save();showTab("Queue");play(queue.get(0));
     }
-    void speed(){
-        try{player.setPlaybackParams(player.getPlaybackParams().setSpeed(prefs.getFloat("speed",1f)));}
-        catch(RuntimeException ignored){note("Speed unavailable for this stream");}
+    final Runnable sleep=()->{
+        if(video!=null||videoFailed){
+            prefs.edit().remove("sleepUntil").apply();now.back();note("Sleep timer ended");
+        }else if(service==null||service.track.isEmpty())prefs.edit().remove("sleepUntil").apply();
+    };
+    void scheduleVideoTimer(){
+        handler.removeCallbacks(sleep);
+        long at=prefs.getLong("sleepUntil",0);
+        if(at>0)handler.postDelayed(sleep,Math.max(0,at-System.currentTimeMillis()));
     }
-    final Runnable sleep=()->{if(YoutubeId.valid(current))now.back();else release();note("Sleep timer ended");};
     void settings(){
         boolean auto=prefs.getBoolean("auto",true);
         menu("Settings",new String[]{"Switch to "+(prefs.getBoolean("light",false)?"dark":"light")+" theme",
@@ -850,12 +962,13 @@ public class MainActivity extends Activity {
             if(i==0){prefs.edit().putBoolean("light",!prefs.getBoolean("light",false)).apply();recreate();}
             if(i==1){prefs.edit().putBoolean("auto",!auto).apply();note(auto?"Autoplay off":"Autoplay on");}
             if(i==2)menu("Stop playback after",new String[]{"Off","15 minutes","30 minutes","45 minutes","60 minutes"},j->{
-                handler.removeCallbacks(sleep);if(j>0)handler.postDelayed(sleep,j*900000L);
+                prefs.edit().putLong("sleepUntil",j==0?0:System.currentTimeMillis()+j*900000L).apply();
+                scheduleVideoTimer();if(service!=null)service.reschedule();
                 note(j==0?"Timer off":"Stops in "+j*15+" minutes");
             });
             if(i==3)menu("Playback speed",new String[]{"0.75×","1×","1.25×","1.5×","2×"},j->{
                 prefs.edit().putFloat("speed",new float[]{.75f,1,1.25f,1.5f,2}[j]).apply();
-                if(video!=null)video.rate(prefs.getFloat("speed",1));else if(ready&&player.isPlaying())speed();
+                if(video!=null)video.rate(prefs.getFloat("speed",1));else if(service!=null)service.applySpeed();
             });
             if(i==4)new AlertDialog.Builder(this).setMessage("Backup includes file references and private stream URLs in plain text. Keep it private. Audio files are excluded.")
                 .setPositiveButton("Export",(d,k)->startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Melodi.json"),3)).setNegativeButton("Cancel",null).show();
@@ -897,6 +1010,10 @@ public class MainActivity extends Activity {
                 }
                 for(Iterator<String> iter=obj.keys();iter.hasNext();){
                     String key=iter.next();
+                    if(key.startsWith("copy:")){
+                        String src=obj.getString(key);
+                        if(!YoutubeId.valid(key.substring(5))||YoutubeId.valid(src)||!ids.contains(src))throw new IOException();
+                    }
                     if(key.startsWith("Mix · ")||key.equals("queue")||key.equals("history")){
                         JSONArray list=new JSONArray(obj.getString(key));
                         for(int j=0;j<list.length();j++)if(!ids.contains(list.getString(j))&&!YoutubeId.valid(list.getString(j)))throw new IOException();
@@ -906,14 +1023,15 @@ public class MainActivity extends Activity {
             }
         },obj->new AlertDialog.Builder(this).setMessage("Replace your library and settings? Only restore trusted backups. Stream URLs may contact external servers.")
             .setPositiveButton("Restore",(d,i)->{
+                release();
                 boolean useCatalog=prefs.getBoolean("autoLyrics",true),useLocal=prefs.getBoolean("localLyrics",false);
                 SharedPreferences.Editor edit=prefs.edit().clear().putBoolean("autoLyrics",useCatalog).putBoolean("localLyrics",useLocal);
                 for(Iterator<String> it=obj.keys();it.hasNext();){
                     String k=it.next();
                     if(k.equals("speed"))edit.putFloat(k,(float)Math.min(2,Math.max(.75,obj.optDouble(k,1))));
-                    else if(k.equals("auto")||k.equals("light")||k.startsWith("like"))edit.putBoolean(k,obj.optBoolean(k));
+                    else if(k.equals("auto")||k.equals("repeat")||k.equals("light")||k.startsWith("like"))edit.putBoolean(k,obj.optBoolean(k));
                     else if(k.startsWith("plays")||k.startsWith("offset"))edit.putInt(k,obj.optInt(k));
-                    else if(k.equals("songs")||k.equals("queue")||k.equals("history")||k.startsWith("name")||k.startsWith("text")||k.startsWith("Mix · ")||k.startsWith("desc")||k.startsWith("yt:"))edit.putString(k,obj.optString(k));
+                    else if(k.equals("songs")||k.equals("queue")||k.equals("history")||k.startsWith("name")||k.startsWith("text")||k.startsWith("Mix · ")||k.startsWith("desc")||k.startsWith("copy:")||k.startsWith("yt:"))edit.putString(k,obj.optString(k));
                 }
                 edit.apply();recreate();
             }).setNegativeButton("Cancel",null).show(),()->note("Invalid backup or local file access missing"));

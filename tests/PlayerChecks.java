@@ -11,6 +11,18 @@ public final class PlayerChecks {
         return new JSONObject().put("trackName",title).put("artistName",artist).put("duration",duration).put("syncedLyrics",data);
     }
     public static void main(String[] args)throws Exception{
+        List<String> mixed=Arrays.asList("a","video","b","video2");
+        java.util.function.Predicate<String> audio=k->!k.startsWith("video");
+        check("b".equals(AudioQueue.next(mixed,"a",1,false,audio)),"skip foreground-only item");
+        check("video".equals(AudioQueue.next(mixed,"a",1,false,k->true)),"visible foreground item");
+        check(AudioQueue.next(mixed,"b",1,false,audio)==null,"end without wrap");
+        check("a".equals(AudioQueue.next(mixed,"b",1,true,audio)),"next wraps");
+        check("b".equals(AudioQueue.next(mixed,"a",-1,true,audio)),"previous wraps");
+        check("b".equals(AudioQueue.next(mixed,"removed",-1,true,audio)),"previous after removal");
+        check(AudioQueue.next(mixed,"removed",1,false,audio)==null,"removed current track");
+        check(AudioQueue.next(mixed,"a",1,true,k->false)==null,"no background tracks");
+        check(AudioQueue.next(Collections.emptyList(),"a",1,true,audio)==null,"empty queue");
+        System.out.println("Mixed queue eligibility, wrap, removal and end-of-queue checks passed");
         String id="Ab-12345_XY";
         check(YoutubeId.from("https://music.youtube.com/watch?v="+id+"&list=abc").equals(id),"music link");
         check(YoutubeId.from("https://youtu.be/"+id+"?t=5").equals(id),"share link");
