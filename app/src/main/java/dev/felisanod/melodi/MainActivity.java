@@ -27,6 +27,8 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
     SharedPreferences prefs;
     LinearLayout root, rows, browser, libraryPage;
     ListenPanel listen;
+    RadioPanel stations;
+    TextView loopButton;
     NowPlaying now;
     EmbeddedPlayer video;
     boolean videoFailed, videoStarted, foreground;
@@ -120,12 +122,14 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         now=new NowPlaying(this,root,content,wide);
         libraryPage=box(true);browser.addView(libraryPage,-1,-1);
         listen=new ListenPanel(this);
+        stations=new RadioPanel(this);
         LinearLayout header=box(false); libraryPage.addView(header);
         ImageView icon=new ImageView(this); icon.setImageResource(getApplicationInfo().icon);
         header.addView(icon,dp(38),dp(38));
         label(header,"Melodi",26,WHITE,true);
-        TextView add=action(header,"＋ Add music",v->pick(false));
-        surface(add,RED); add.setTextColor(BG);
+        TextView live=action(header,"Live radio",v->stations.open());
+        live.setTypeface(Typeface.DEFAULT_BOLD);surface(live,RED);live.setTextColor(BG);
+        action(header,"＋ Add music",v->pick(false));
         LinearLayout links=box(false); libraryPage.addView(links);
         TextView online=action(links,"♫ Listen",v->listen.open());
         online.setTextColor(RED);online.setTypeface(Typeface.DEFAULT_BOLD);
@@ -150,8 +154,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         title=label(card,"Nothing playing",18,WHITE,false);
         lyrics=label(card,"Choose a track to see lyrics",14,MUTED,false);
         lyrics.setLayoutParams(new LinearLayout.LayoutParams(-1,-2));
-        title.setOnClickListener(v->{if(!current.isEmpty())now.open(video!=null||videoFailed);});
+        title.setOnClickListener(v->{if(RadioStation.isRadio(current)){stations.open();return;}if(!current.isEmpty())now.open(video!=null||videoFailed);});
         lyrics.setOnClickListener(v->{
+            if(RadioStation.isRadio(current)){stations.open();return;}
             if(current.isEmpty())return;
             if(!now.shown()&&!lines.isEmpty())now.open(video!=null||videoFailed);
             else lyricOptions();
@@ -180,10 +185,14 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
         surface(toggle,RED); toggle.setTextColor(BG);
         action(controls,"Next",v->step(1));
-        action(controls,"Loop",v->{
+        loopButton=action(controls,"Loop",v->{
+            if(RadioStation.isRadio(current)){
+                release();current="";resetProgress();title.setText("Nothing playing");
+                updateLoopButton();render();return;
+            }
             repeat=!repeat;prefs.edit().putBoolean("repeat",repeat).apply();
             ((TextView)v).setTextColor(repeat?RED:WHITE);
-        }).setTextColor(repeat?RED:WHITE);
+        });updateLoopButton();
         search.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
             public void onTextChanged(CharSequence s,int a,int b,int c){}
@@ -193,18 +202,24 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         bound=bindService(new Intent(this,PlaybackService.class),connection,BIND_AUTO_CREATE);
         scheduleVideoTimer();
     }
+    void updateLoopButton(){
+        boolean live=RadioStation.isRadio(current);
+        loopButton.setText(live?"Stop":"Loop");
+        loopButton.setTextColor(live||repeat?RED:WHITE);
+    }
     String description(String id){return prefs.getString("desc"+id,prefs.getString(id,"YouTube"));}
     String name(String id){
+        if(RadioStation.isRadio(id))return RadioStation.get(id).name;
         if(YoutubeId.valid(id))return prefs.getString("name"+id,description(id).split("\n",2)[0]);
         return prefs.getString("name"+id,"Track");
     }
     boolean isCatalog(String id){return prefs.contains("artist:"+id)&&OnlineMusic.trusted(id);}
     void saveCatalog(String id){
-        if(isCatalog(id)&&!library.contains(id)){library.add(id);save();}
+        if((isCatalog(id)||RadioStation.isRadio(id))&&!library.contains(id)){library.add(id);save();}
     }
     boolean liked(String id){return prefs.getBoolean("like"+id,false);}
     void render(){
-        listen.refresh();
+        listen.refresh();stations.refresh();
         rows.removeAllViews();
         String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);
         ArrayList<String> source=new ArrayList<>();
@@ -212,11 +227,11 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         else source.addAll(tab.equals("Queue")?queue:tab.equals("Recent")?history:library);
         if(tab.equals("Most played"))source.sort((a,b)->Integer.compare(plays(b),plays(a)));
         for(String id:source){
-            if((!library.contains(id)&&!YoutubeId.valid(id)&&!isCatalog(id))||tab.equals("Downloads")&&!offline(id).exists()||
-                tab.equals("Most played")&&plays(id)==0||tab.equals("Online")&&!online(id)&&!YoutubeId.valid(id))continue;
+            if((!library.contains(id)&&!YoutubeId.valid(id)&&!isCatalog(id)&&!RadioStation.isRadio(id))||tab.equals("Downloads")&&!offline(id).exists()||
+                tab.equals("Most played")&&plays(id)==0||tab.equals("Online")&&!online(id)&&!YoutubeId.valid(id)&&!RadioStation.isRadio(id))continue;
             if(tab.equals("Liked")&&!liked(id)||!name(id).toLowerCase(Locale.ROOT).contains(q))continue;
             LinearLayout row=box(false); rows.addView(row,-1,dp(58));
-            TextView song=label(row,(YoutubeId.valid(id)?(linked(id)?"♫ ":"▶ "):offline(id).exists()?"↓ ":online(id)?"↗ ":"")+name(id),16,id.equals(current)?RED:WHITE,true);
+            TextView song=label(row,(RadioStation.isRadio(id)?"◉ ":YoutubeId.valid(id)?(linked(id)?"♫ ":"▶ "):offline(id).exists()?"↓ ":online(id)?"↗ ":"")+name(id),16,id.equals(current)?RED:WHITE,true);
             song.setOnClickListener(v->play(id));
             song.setOnLongClickListener(v->{options(id);return true;});
             TextView heart=label(row,liked(id)?"♥":"♡",24,liked(id)?RED:MUTED,false);
@@ -235,6 +250,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         }
     }
     void options(String id){
+        if(RadioStation.isRadio(id)){
+            boolean saved=library.contains(id);
+            menu(name(id),new String[]{"Tune in","Browse live radio",saved?"Unsave station":"Save station","Remove from queue"},i->{
+                if(i==0)play(id);
+                if(i==1)stations.open();
+                if(i==2){
+                    if(saved){library.remove(id);prefs.edit().remove("like"+id).apply();}
+                    else library.add(id);
+                }
+                if(i==3)queue.remove(id);
+                save();render();
+            });
+            return;
+        }
         new AlertDialog.Builder(this).setTitle(name(id)).setItems(new String[]{"Play next","Move to end","Remove from queue","Remove from library","Add to playlist","Remove from this playlist",YoutubeId.valid(id)?"Link or change my audio":"Download / clear offline copy","Find in YouTube Music","Play similar","Rename track"},(d,i)->{
             if(i==4){if(YoutubeId.valid(id))saveVideo(id,true);else saveCatalog(id);playlists(id);return;}
             if(i==5){if(tab.startsWith("Mix · "))editList(tab,id,false);else note("Open a playlist first");return;}
@@ -345,7 +374,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         seek.setEnabled(false);seek.setProgress(0);clock.setText("0:00 / 0:00");lyrics.setText("Choose a track to see lyrics");
     }
     void selectTrack(String id){
-        ready=false;lyricGeneration++;resetProgress();current=id;
+        ready=false;lyricGeneration++;resetProgress();current=id;updateLoopButton();
         toggle.setText("…");
         title.setText((linked(id)?"♫ ":"")+name(id));
         lyricOffset=prefs.getInt("offset"+id,0);
@@ -360,7 +389,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         selectTrack(id);
         if(useVideo){playVideo(id);return;}
         nativeSelected=true;
-        if(expanded)now.open(false);
+        if(expanded&&!RadioStation.isRadio(id))now.open(false);
         save();
         try{
             startForegroundService(new Intent(this,PlaybackService.class)
@@ -381,6 +410,9 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             if(nativeSelected){
                 nativeSelected=false;ready=false;lyricGeneration++;
                 toggle.setText("Play");seek.setEnabled(false);
+                if(RadioStation.isRadio(current)){
+                    clock.setText("Stopped");lyrics.setText("Tap Play to reconnect");stations.refresh();
+                }
             }
             return;
         }
@@ -391,7 +423,13 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         }
         boolean loading=!ready;
         ready=service.prepared;
-        toggle.setText(!ready?"…":service.playing()?"Pause":"Play");
+        toggle.setText(service.pausedLive()?"Play":!ready?"…":service.playing()?"Pause":"Play");
+        if(RadioStation.isRadio(current)){
+            lyricStatus=ready||service.pausedLive()?service.broadcast():"Connecting to the station…";
+            lyrics.setText(lyricStatus);
+            clock.setText(service.pausedLive()?"Paused":ready?"● LIVE":"Connecting");
+            stations.refresh();
+        }
         if(ready){
             updateClock(service.position(),service.duration());
             if(loading){
@@ -480,7 +518,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
             seek.setMax(Math.max(0,total));
         }
         if(!seek.isPressed())seek.setProgress(position);
-        String display=time(position)+" / "+(total>0?time(total):"Live");
+        String display=RadioStation.isRadio(current)?"● LIVE":time(position)+" / "+(total>0?time(total):"Live");
         if(!display.contentEquals(clock.getText()))clock.setText(display);
         syncLyrics();
     }
@@ -527,6 +565,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         return Lyrics.Track.from(fallback);
     }
     void findLyrics(boolean force){
+        if(RadioStation.isRadio(current))return;
         String id=current;
         if(id.isEmpty())return;
         boolean yt=YoutubeId.valid(id);
@@ -559,6 +598,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
     }
     void lyricOptions(){
+        if(RadioStation.isRadio(current)){stations.open();return;}
         String id=current;
         if(id.isEmpty())return;
         boolean yt=YoutubeId.valid(id);
@@ -608,7 +648,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         super.onPause();
     }
     @Override public void onBackPressed(){
-        if(now.shown())now.back();else if(listen.visible())listen.close();else super.onBackPressed();
+        if(now.shown())now.back();else if(stations.visible())stations.close();else if(listen.visible())listen.close();else super.onBackPressed();
     }
     @Override protected void onSaveInstanceState(Bundle state){
         state.putString("linkTarget",linkTarget);state.putString("lyricTarget",lyricTarget);
@@ -745,7 +785,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         if(linked(key))labels.add("Unlink and use YouTube video");
         int offset=labels.size();
         for(String id:library){
-            if(!YoutubeId.valid(id)&&!PlaybackService.source(prefs,id).isEmpty()){
+            if(!RadioStation.isRadio(id)&&!YoutubeId.valid(id)&&!PlaybackService.source(prefs,id).isEmpty()){
                 audio.add(id);labels.add(name(id));
             }
         }
@@ -761,7 +801,7 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
         });
     }
     void linkCopy(String key,String id){
-        if(!YoutubeId.valid(key)||YoutubeId.valid(id)||PlaybackService.source(prefs,id).isEmpty())return;
+        if(RadioStation.isRadio(id)||!YoutubeId.valid(key)||YoutubeId.valid(id)||PlaybackService.source(prefs,id).isEmpty())return;
         prefs.edit().putString("copy:"+key,id).apply();
         saveVideo(key,true);play(key);
     }
@@ -1014,20 +1054,20 @@ public class MainActivity extends Activity implements PlaybackService.Listener {
                 Set<String> ids=new HashSet<>();
                 for(int i=0;i<songs.length();i++){
                     String id=songs.getString(i);
-                    if(!YoutubeId.valid(id)&&!valid.contains(id))Streams.checked(id);
+                    if(!RadioStation.isRadio(id)&&!YoutubeId.valid(id)&&!valid.contains(id))Streams.checked(id);
                     ids.add(id);
                 }
                 for(Iterator<String> iter=obj.keys();iter.hasNext();){
                     String key=iter.next();
                     if(key.startsWith("copy:")){
                         String src=obj.getString(key);
-                        if(!YoutubeId.valid(key.substring(5))||YoutubeId.valid(src)||!ids.contains(src))throw new IOException();
+                        if(!YoutubeId.valid(key.substring(5))||YoutubeId.valid(src)||RadioStation.isRadio(src)||!ids.contains(src))throw new IOException();
                     }
                     if(key.startsWith("Mix · ")||key.equals("queue")||key.equals("history")){
                         JSONArray list=new JSONArray(obj.getString(key));
                         for(int j=0;j<list.length();j++){
                             String id=list.getString(j);
-                            if(!ids.contains(id)&&!YoutubeId.valid(id)&&!(obj.has("artist:"+id)&&OnlineMusic.trusted(id)))throw new IOException();
+                            if(!RadioStation.isRadio(id)&&!ids.contains(id)&&!YoutubeId.valid(id)&&!(obj.has("artist:"+id)&&OnlineMusic.trusted(id)))throw new IOException();
                         }
                     }
                 }

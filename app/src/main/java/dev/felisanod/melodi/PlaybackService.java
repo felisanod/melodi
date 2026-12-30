@@ -12,6 +12,7 @@ import android.widget.Toast;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.concurrent.*;
 import org.json.JSONArray;
 
 /** Owns the native audio session independently of the activity and its WebView. */
@@ -57,6 +58,33 @@ public final class PlaybackService extends Service {
     float volume=1;
     private boolean backupTried;
     private int failures;
+    private final ExecutorService metadataWorker=Executors.newSingleThreadExecutor();
+    private int generation;
+    private int reconnects;
+    private boolean pausedLive;
+    private final Runnable timeout=()->{if(started&&!prepared&&!pausedLive)fail();};
+    private final Runnable reconnect=()->{
+        if(started&&!pausedLive&&RadioStation.isRadio(track))prepare(track,source(prefs,track));
+    };
+    private final Runnable pollTitle=this::fetchTitle;
+    String broadcast(){return subtitle;}
+    boolean pausedLive(){return pausedLive;}
+    java.util.function.Supplier<MediaPlayer> playerFactory=MediaPlayer::new;
+    private void fetchTitle(){
+        RadioStation station=RadioStation.get(track);
+        if(station==null||station.metadata.isEmpty()||!playing())return;
+        int stamp=generation;
+        metadataWorker.execute(()->{
+            String name;
+            try{name=station.currentSong();}catch(Exception ignore){name="";}
+            String next=name.isEmpty()?station.detail:name;
+            main.post(()->{
+                if(generation!=stamp||!playing())return;
+                if(!next.equals(subtitle)){subtitle=next;publish();}
+                main.postDelayed(pollTitle,45000);
+            });
+        });
+    }
     private String title="",subtitle="";
     private int duration;
     MediaController controller(){return session.getController();}
@@ -68,6 +96,8 @@ public final class PlaybackService extends Service {
         return new File(app.getFilesDir(),UUID.nameUUIDFromBytes(id.getBytes(StandardCharsets.UTF_8))+".audio");
     }
     static String source(SharedPreferences prefs,String key){
+        RadioStation station=RadioStation.get(key);
+        if(station!=null)return station.stream;
         String source=YoutubeId.valid(key)?prefs.getString("copy:"+key,""):key;
         if(source.startsWith("content://"))return source;
         if(!source.startsWith("https://"))return "";
@@ -125,17 +155,23 @@ public final class PlaybackService extends Service {
     }
 
     private void load(String key){
-        backupTried=false;
+        reconnects=0;backupTried=false;
         prepare(key,source(prefs,key));
     }
     private void prepare(String key,String src){
-        releaseEngine();
+        boolean continuing=(pausedLive||reconnects>0)&&key.equals(track)&&recorded;
+        releaseEngine();pausedLive=false;recorded=continuing;
         track=key;
+        RadioStation station=RadioStation.get(key);
         String description=YoutubeId.valid(key)?prefs.getString("desc"+key,prefs.getString(key,"YouTube")):"Audio";
         title=prefs.getString("name"+key,description.split("\n",2)[0]);
         subtitle=YoutubeId.valid(key)?"Linked audio":src.startsWith("content:")?"On device":"Stream";
         if(offline(this,src).isFile())subtitle="Downloaded";
         if(prefs.contains("artist:"+key))subtitle=prefs.getString("artist:"+key,subtitle);
+        if(station!=null){
+            title=station.name;subtitle=station.detail;
+            main.postDelayed(timeout,25000);
+        }
         session.setActive(true);
         started=true;
         publish();
@@ -148,26 +184,28 @@ public final class PlaybackService extends Service {
         }
         try{
             if(src.isEmpty())throw new IOException();
-            MediaPlayer p=new MediaPlayer();
+            MediaPlayer p=playerFactory.get();
             engine=p;
             p.setAudioAttributes(MUSIC);
             p.setVolume(volume,volume);
             p.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
             p.setOnPreparedListener(media->{
                 if(media!=engine)return;
-                prepared=true;duration=media.getDuration();
+                main.removeCallbacks(timeout);
+                prepared=true;duration=station==null?media.getDuration():-1;
                 resume();
             });
             p.setOnSeekCompleteListener(media->{if(media==engine&&prepared)publish();});
             p.setOnCompletionListener(media->{
                 if(media!=engine)return;
+                if(station!=null){fail();return;}
                 if(prefs.getBoolean("repeat",false)){seek(0);resume();}
                 else if(prefs.getBoolean("auto",true))skip(1,false);
                 else stop();
             });
             p.setOnErrorListener((media,a,b)->{if(engine==media)fail();return true;});
             File file=offline(this,src);
-            if(file.isFile())p.setDataSource(file.getAbsolutePath());
+            if(station==null&&file.isFile())p.setDataSource(file.getAbsolutePath());
             else if(src.startsWith("https://"))p.setDataSource(Streams.checked(src).toString());
             else p.setDataSource(this,Uri.parse(src));
             p.prepareAsync();
@@ -193,6 +231,19 @@ public final class PlaybackService extends Service {
         }else load(id);
     }
     private void fail(){
+        if(RadioStation.isRadio(track)){
+            if(reconnects++<1){
+                boolean counted=recorded;
+                releaseEngine();recorded=counted;
+                subtitle="Reconnecting…";
+                publish();
+                main.postDelayed(reconnect,1800);
+            }else{
+                stop();
+                Toast.makeText(this,"Station unavailable. Try another station.",Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
         if(!prepared&&OnlineMusic.trusted(track)&&prefs.contains("artist:"+track)){
             String alt=prefs.getString("backup:"+track,"");
             if(!backupTried&&OnlineMusic.trusted(alt)&&alt.startsWith("https://archive.org/download/freepd/")){
@@ -212,8 +263,15 @@ public final class PlaybackService extends Service {
         long at=prefs.getLong("sleepUntil",0);
         if(started&&at>0)main.postDelayed(timer,Math.max(0,at-System.currentTimeMillis()));
     }
-    void toggle(){if(playing())pause(false);else resume();}
+    void toggle(){
+        if(playing()||(RadioStation.isRadio(track)&&!pausedLive&&!prepared))pause(false);
+        else resume();
+    }
     private void resume(){
+        if(pausedLive){
+            load(track);
+            return;
+        }
         if(!prepared)return;
         resumeAfterFocus=false;
         main.removeCallbacks(idleStop);
@@ -230,18 +288,26 @@ public final class PlaybackService extends Service {
                     .putString("history",new JSONArray(history).toString()).apply();
             }
             applySpeed();
+            if(RadioStation.isRadio(track))fetchTitle();
         }catch(RuntimeException e){fail();}
     }
     void applySpeed(){
-        if(!playing()){publish();return;}
+        if(!started)return;
+        if(!playing()||RadioStation.isRadio(track)){publish();return;}
         speed=prefs.getFloat("speed",1);
         try{engine.setPlaybackParams(engine.getPlaybackParams().setSpeed(speed));}
         catch(RuntimeException ex){speed=1;}
         publish();
     }
     private void pause(boolean transientLoss){
+        if(RadioStation.isRadio(track)){
+            // Reopen at the live edge. Do not buffer or record a paused broadcast.
+            generation++;pausedLive=true;prepared=false;duration=-1;
+            main.removeCallbacks(pollTitle);main.removeCallbacks(timeout);main.removeCallbacks(reconnect);
+            if(engine!=null){engine.release();engine=null;}
+            subtitle="Paused · Resume live";
+        }else if(!prepared)return;
         resumeAfterFocus=transientLoss;
-        if(!prepared)return;
         if(playing())engine.pause();
         if(!transientLoss)manager.abandonAudioFocusRequest(focus);
         main.removeCallbacks(idleStop);
@@ -263,7 +329,7 @@ public final class PlaybackService extends Service {
         long actions=PlaybackState.ACTION_PLAY|PlaybackState.ACTION_PAUSE|PlaybackState.ACTION_PLAY_PAUSE|
             PlaybackState.ACTION_STOP|PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         if(duration>0)actions|=PlaybackState.ACTION_SEEK_TO;
-        int state=!prepared?PlaybackState.STATE_BUFFERING:active?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED;
+        int state=pausedLive?PlaybackState.STATE_PAUSED:!prepared?PlaybackState.STATE_BUFFERING:active?PlaybackState.STATE_PLAYING:PlaybackState.STATE_PAUSED;
         session.setMetadata(new MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE,title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST,subtitle)
@@ -272,9 +338,9 @@ public final class PlaybackService extends Service {
             .setState(state,position(),active?speed:0).build());
         Notification n=new Notification.Builder(this,CHANNEL)
             .setSmallIcon(android.R.drawable.ic_media_play).setColor(Color.rgb(229,55,55))
-            .setContentTitle(title).setContentText(prepared?subtitle:"Loading audio…")
+            .setContentTitle(title).setContentText(prepared||pausedLive?subtitle:"Loading audio…")
             .setCategory(Notification.CATEGORY_TRANSPORT).setOnlyAlertOnce(true).setShowWhen(false)
-            .setOngoing(active||!prepared).setContentIntent(open).setDeleteIntent(command("stop"))
+            .setOngoing(active||(!prepared&&!pausedLive)).setContentIntent(open).setDeleteIntent(command("stop"))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(action(android.R.drawable.ic_media_previous,"Previous","prev"))
             .addAction(action(active?android.R.drawable.ic_media_pause:android.R.drawable.ic_media_play,active?"Pause":"Play","toggle"))
@@ -287,6 +353,8 @@ public final class PlaybackService extends Service {
         if(listener!=null)listener.audioChanged();
     }
     private void releaseEngine(){
+        generation++;
+        main.removeCallbacks(pollTitle);main.removeCallbacks(timeout);main.removeCallbacks(reconnect);
         main.removeCallbacks(idleStop);
         prepared=false;resumeAfterFocus=false;recorded=false;duration=0;speed=1;
         if(engine!=null){engine.release();engine=null;}
@@ -295,7 +363,7 @@ public final class PlaybackService extends Service {
     void stop(){
         releaseEngine();
         main.removeCallbacks(timer);
-        track="";started=false;
+        track="";started=false;pausedLive=false;
         if(registered){unregisterReceiver(unplugged);registered=false;}
         session.setActive(false);
         session.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_STOPPED,0,0).build());
@@ -305,7 +373,7 @@ public final class PlaybackService extends Service {
     @Override public void onDestroy(){
         listener=null;releaseEngine();main.removeCallbacksAndMessages(null);
         if(registered)unregisterReceiver(unplugged);
-        session.release();
+        metadataWorker.shutdownNow();session.release();
         super.onDestroy();
     }
 }

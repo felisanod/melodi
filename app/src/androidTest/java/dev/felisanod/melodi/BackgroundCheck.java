@@ -107,6 +107,82 @@ final class BackgroundCheck {
         result.putString("stream","\n"+(problem==null?"Background playback PASS":problem)+"\n");
         test.finish(problem==null?Activity.RESULT_OK:Activity.RESULT_CANCELED,result);
     }
+    /** Exercise the live path and actual Android media session with silent input only. */
+    void radio(){
+        Bundle result=new Bundle();
+        String problem=null;
+        File wav=null;
+        try{
+            wav=generate(first);
+            String silence=wav.getAbsolutePath();
+            int[] connections={0};
+            app=(MainActivity)test.startActivitySync(new Intent(context,MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            await("service",80,()->app.service!=null&&app.foreground);
+            test.runOnMainSync(()->{
+                app.prefs=context.getSharedPreferences(scratch,Context.MODE_PRIVATE);
+                app.service.prefs=app.prefs;
+                app.service.volume=0;
+                app.service.playerFactory=()->new android.media.MediaPlayer(){
+                    @Override public void setDataSource(String path)throws IOException{
+                        RadioStation station=RadioStation.get(app.service.track);
+                        if(station==null||!station.stream.equals(path))throw new IOException("Unexpected station");
+                        connections[0]++;
+                        super.setDataSource(silence);
+                    }
+                };
+                app.library.clear();app.history.clear();app.queue.clear();
+                app.stations.open();
+                app.stations.tune(0);
+            });
+            await("radio ready",100,()->app.ready&&app.service.playing()&&app.service.position()>500);
+            test.runOnMainSync(()->{
+                controller=app.getMediaController();
+                matched=app.stations.visible()&&app.queue.size()==RadioStation.all().size()
+                    &&app.current.equals(app.queue.get(0))&&app.library.isEmpty()&&app.video==null
+                    &&app.service.duration()<0&&!app.seek.isEnabled()&&connections[0]==1
+                    &&app.service.broadcast().contentEquals(app.lyrics.getText());
+            });
+            if(!matched||controller==null||(controller.getPlaybackState().getActions()&PlaybackState.ACTION_SEEK_TO)!=0)
+                throw new AssertionError("Expected live station with seek disabled");
+            report("READY_FOR_SCREEN_OFF");
+            PowerManager power=context.getSystemService(PowerManager.class);
+            await("screen off",240,()->!power.isInteractive()&&!app.foreground);
+            int[] position=new int[2];
+            test.runOnMainSync(()->position[0]=app.service.position());
+            SystemClock.sleep(6200);
+            test.runOnMainSync(()->position[1]=app.service.position());
+            boolean locked=context.getSystemService(KeyguardManager.class).isKeyguardLocked();
+            report("Radio fixture "+position[0]+" to "+position[1]+" ms, keyguard="+locked);
+            if(power.isInteractive())throw new AssertionError("Screen woke during playback");
+            if(!locked)throw new AssertionError("Screen off but keyguard not active");
+            if(position[1]-position[0]<5000)throw new AssertionError("No screen-off progress");
+            MediaController.TransportControls controls=controller.getTransportControls();
+            controls.pause();
+            await("pause",40,()->app.service.pausedLive()&&!app.service.playing()
+                &&controller.getPlaybackState().getState()==PlaybackState.STATE_PAUSED);
+            controls.play();
+            await("reconnect",60,()->app.service.playing()&&connections[0]==2&&app.plays(app.current)==1);
+            controls.skipToNext();
+            await("next",60,()->app.queue.get(1).equals(app.service.track)&&app.service.playing());
+            controls.skipToPrevious();
+            await("previous",60,()->app.queue.get(0).equals(app.service.track)&&app.service.playing());
+            if(power.isInteractive())throw new AssertionError("Screen woke during controls");
+            controls.stop();
+            await("stop",40,()->app.service.track.isEmpty()&&!app.service.playing());
+            report("Pause, resume live, next, previous and stop passed with screen off");
+        }catch(Throwable e){problem=e.toString();}
+        finally{
+            if(app!=null)test.runOnMainSync(()->{
+                if(app.service!=null&&app.service.prefs==context.getSharedPreferences(scratch,0))app.service.stop();
+                app.finish();
+            });
+            if(wav!=null)wav.delete();
+            context.deleteSharedPreferences(scratch);
+        }
+        result.putString("stream","\n"+(problem==null?"Radio fixture PASS":problem)+"\n");
+        test.finish(problem==null?Activity.RESULT_OK:Activity.RESULT_CANCELED,result);
+    }
     /** Run against the two Internet Archive CC0 recordings selected by the catalog. */
     void stream(){
         Bundle result=new Bundle();
