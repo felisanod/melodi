@@ -107,4 +107,53 @@ final class BackgroundCheck {
         result.putString("stream","\n"+(problem==null?"Background playback PASS":problem)+"\n");
         test.finish(problem==null?Activity.RESULT_OK:Activity.RESULT_CANCELED,result);
     }
+    /** Run against the two Internet Archive CC0 recordings selected by the catalog. */
+    void stream(){
+        Bundle result=new Bundle();
+        String problem=null;
+        try{
+            app=(MainActivity)test.startActivitySync(new Intent(context,MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            await("service",80,()->app.service!=null&&app.foreground);
+            test.runOnMainSync(()->{
+                app.prefs=context.getSharedPreferences(scratch,Context.MODE_PRIVATE);
+                app.service.prefs=app.prefs;
+                app.service.volume=0;
+                app.library.clear();app.history.clear();app.queue.clear();
+                app.listen.open();
+            });
+            await("visible catalog",50,()->app.listen.visible());
+            test.runOnMainSync(()->app.listen.start(0,false));
+            await("online playback",650,()->app.ready&&app.service.playing()&&app.service.position()>700);
+            test.runOnMainSync(()->{
+                controller=app.getMediaController();
+                matched=app.current.equals(app.queue.get(0))&&app.queue.size()>100&&app.video==null
+                    &&app.library.isEmpty()&&!app.offline(app.current).exists()&&app.current.startsWith("https://archive.org/download/");
+            });
+            if(!matched)throw new AssertionError("Expected the first catalog stream without a file or link");
+            report("READY_FOR_SCREEN_OFF");
+            PowerManager power=context.getSystemService(PowerManager.class);
+            await("screen off",240,()->!power.isInteractive()&&!app.foreground);
+            int[] position=new int[2];
+            test.runOnMainSync(()->position[0]=app.service.position());
+            SystemClock.sleep(6200);
+            test.runOnMainSync(()->position[1]=app.service.position());
+            if(power.isInteractive()||position[1]-position[0]<5000)throw new AssertionError("No screen-off progress");
+            report("Online stream "+position[0]+" to "+position[1]+" ms, keyguard="+
+                context.getSystemService(KeyguardManager.class).isKeyguardLocked());
+            controller.getTransportControls().skipToNext();
+            await("second online stream",450,()->app.queue.get(1).equals(app.service.track)&&app.service.playing()&&app.service.position()>500);
+            if(power.isInteractive())throw new AssertionError("Screen woke during skip");
+            report("Second stream started while locked");
+        }catch(Throwable e){problem=e.toString();}
+        finally{
+            if(app!=null)test.runOnMainSync(()->{
+                if(app.service!=null&&app.service.prefs==context.getSharedPreferences(scratch,0))app.service.stop();
+                app.finish();
+            });
+            context.deleteSharedPreferences(scratch);
+        }
+        result.putString("stream","\n"+(problem==null?"Online playback PASS":problem)+"\n");
+        test.finish(problem==null?Activity.RESULT_OK:Activity.RESULT_CANCELED,result);
+    }
 }

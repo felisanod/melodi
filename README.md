@@ -2,6 +2,19 @@
 
 Native Java music player for Android 8 and later. Adapted from the supplied Melody web project, including its launcher artwork and YouTube Music catalog parsing. The library, controls, queue and lyrics are native. Only the visible [YouTube IFrame Player](https://developers.google.com/youtube/iframe_api_reference) uses Android System WebView. No deployment of the web app is required.
 
+## Listen online
+
+Tap **Listen** on the home screen. Select any track, **Play all** or **Shuffle**, then lock the phone. No personal files, links, accounts or API keys are needed. The player uses the native Android playback service. Starting a selection replaces the active queue with the visible results, beginning at the selected song. Use **⋮** beside a track to play next, enqueue, save to your library or add to a playlist.
+
+- Browse the 126-track Internet Archive selection by genre, artist or title. The app includes a metadata index only. Audio streams over HTTPS. Most tracks are instrumental.
+- Enter a style like jazz and tap **Find online** to search [Openverse](https://api.openverse.org/v1/) for additional CC0 audio from Freesound. This sends the search term to Openverse and uses Freesound's high-quality MP3 previews. Results can include loops or instrumental pieces. Tap **All** to return to the curated list.
+- **Listen → Sources** opens direct streams, playlist import, online library entries and downloads. YouTube is a separate catalog with foreground playback.
+- Hosted files can become unavailable. When a matching mirror is listed, Melodi tries it on preparation failure. With autoplay enabled, playback can move on to the next online selection after a failed load. Three consecutive failed selections stop playback.
+
+### Catalog sources
+
+[FreePD archive](https://archive.org/details/freepd) selections use individual public-domain dedications in the track metadata. Additional entries use the file-specific CC0 labels from the [FreePD mirror](https://archive.org/details/abook-music-freepd-cc0) and the [HoliznaCC0 collection](https://archive.org/details/holizna-cc-0-cosmic-waves). Mirror alternatives were matched against the original archive's file metadata. Artist, title, genre, duration and source URL are listed in [online.json](app/src/main/assets/online.json). No music is bundled in the APK.
+
 ## Background playback
 
 Play a local file, a downloaded copy or an authorized direct HTTPS audio stream. Melodi keeps native audio playing after you leave the app or lock the phone. Android's media session provides play, pause, previous, next and seek controls for seekable audio. Headphone disconnection pauses playback. A paused session closes after 15 minutes. You can stop playback earlier from the notification or set a sleep timer in Settings.
@@ -12,10 +25,10 @@ When autoplay is enabled, a mixed queue skips video-only entries while the scree
 
 ## Listen
 
-- **Explore → Search catalog** opens YouTube Music search and suggestions. Filter by song, artist, album, playlist or video. You can also browse charts, home, moods and genres. Select a song and choose **Play in Melodi**. Alternatively use **Explore → Play YouTube link** to paste a video URL.
+- **YouTube → Search catalog** opens YouTube Music search and suggestions. Filter by song, artist, album, playlist or video. You can also browse charts, home, moods and genres. Select a song and choose **Play in Melodi**. Alternatively use **YouTube → Play YouTube link** to paste a video URL.
 - **Now playing** shows the official player above the native lyrics and queue. Use Play, Pause, the timeline or the embedded controls. **Queue** lists upcoming items. **Start radio** replaces the active queue with related tracks. **Save to Library** adds a YouTube track to the same library as local songs. Version 1.1 bookmarks appear there automatically.
 - **YouTube playback** depends on the owner permitting embeds and on regional availability. Android System WebView must be available. YouTube can require another tap to start. Playback pauses when the app loses foreground and stops when leaving the YouTube player for the library. Melodi does not extract audio, bypass restrictions or save YouTube media.
-- **Streams** accepts your own HTTPS audio URLs or M3U playlists of up to 500 HTTPS tracks. Use a direct stream URL for HLS. The Android media framework handles decoding. The track menu saves downloadable files up to 250 MB into private app storage. Live streams and YouTube links cannot be downloaded.
+- **Listen → Sources** accepts your own HTTPS audio URLs or M3U playlists of up to 500 HTTPS tracks. Use a direct stream URL for HLS. The Android media framework handles decoding. The track menu saves downloadable files up to 250 MB into private app storage. Live streams and YouTube links cannot be downloaded.
 - **Add music** opens Android's system file picker. Select one or more audio files and keep the originals on the device. Tap a track to play and its heart to like it. Use the three-dot menu to change queue position, rename, manage playlists and find related music. Similar local tracks are matched using the artist prefix in filenames.
 - **Lyrics** uses [LRCLIB](https://lrclib.net/docs) automatically for YouTube tracks. Melodi sends the track title and artist and compares returned durations locally. Synced matches are held in memory. For local tracks and HTTPS streams, enable **Settings → Local & stream lyrics** to allow lookup using artist and title tags or the display name. Tap the track title to expand the local player.
 - **Tap a lyric line** to seek. **Options** lets you correct the artist and title, shift timing by half a second per tap or attach a UTF-8 LRC file up to 256 KB. Imported lyrics take priority on the next play. Missing or untimed results leave the lyrics view available for manual correction.
@@ -45,14 +58,21 @@ For a separate lock-screen check, start the following command on an unlocked tes
 adb shell am instrument -w -e background true dev.felisanod.melodi.test/dev.felisanod.melodi.PlayerSmoke
 ```
 
+To verify streaming with no library files, use the same screen-off procedure with the command below. The test mutes its own player, requests real public-domain tracks from the Internet Archive, verifies the playback clock and skips to a second track with the screen off. The test requires internet access and uses mobile data if Wi-Fi is unavailable.
+
+```sh
+adb shell am instrument -w -e online true dev.felisanod.melodi.test/dev.felisanod.melodi.PlayerSmoke
+```
+
 ## Standalone tests
 
 Use JDK 17 with org.json 20240303 in json.jar. Run in a scratch directory with the source repository as REPO. Omit the live argument for offline fixture tests.
 
 ```sh
-javac -cp json.jar -d classes "$REPO"/tests/*.java "$REPO"/app/src/main/java/dev/felisanod/melodi/{AudioQueue,Catalog,Streams,Lyrics,YoutubeId}.java
+javac -cp json.jar -d classes "$REPO"/tests/*.java "$REPO"/app/src/main/java/dev/felisanod/melodi/{OnlineMusic,AudioQueue,Catalog,Streams,Lyrics,YoutubeId}.java
 java -cp classes:json.jar dev.felisanod.melodi.PlayerChecks
 java -cp classes:json.jar dev.felisanod.melodi.Checks live
+java -cp classes:json.jar dev.felisanod.melodi.OnlineChecks "$REPO"/app/src/main/assets/online.json live
 keytool -genkeypair -keystore tone.p12 -storepass testing -alias localhost -keyalg RSA -validity 2 -dname CN=localhost -ext SAN=ip:127.0.0.1
 java -cp classes:json.jar dev.felisanod.melodi.AudioTest tone.p12
 ```

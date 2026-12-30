@@ -54,6 +54,9 @@ public final class PlaybackService extends Service {
     String track="";
     boolean prepared;
     private float speed=1;
+    float volume=1;
+    private boolean backupTried;
+    private int failures;
     private String title="",subtitle="";
     private int duration;
     MediaController controller(){return session.getController();}
@@ -112,7 +115,7 @@ public final class PlaybackService extends Service {
         String action=intent.getAction();
         if(PLAY_TRACK.equals(action)){
             String id=intent.getStringExtra("id");
-            if(id!=null)load(id);
+            if(id!=null){failures=0;load(id);}
         }else if(!started)stopSelf(startId);
         else if("toggle".equals(action))toggle();
         else if("next".equals(action))skip(1,true);
@@ -122,13 +125,17 @@ public final class PlaybackService extends Service {
     }
 
     private void load(String key){
+        backupTried=false;
+        prepare(key,source(prefs,key));
+    }
+    private void prepare(String key,String src){
         releaseEngine();
         track=key;
-        String src=source(prefs,key);
         String description=YoutubeId.valid(key)?prefs.getString("desc"+key,prefs.getString(key,"YouTube")):"Audio";
         title=prefs.getString("name"+key,description.split("\n",2)[0]);
         subtitle=YoutubeId.valid(key)?"Linked audio":src.startsWith("content:")?"On device":"Stream";
         if(offline(this,src).isFile())subtitle="Downloaded";
+        if(prefs.contains("artist:"+key))subtitle=prefs.getString("artist:"+key,subtitle);
         session.setActive(true);
         started=true;
         publish();
@@ -144,6 +151,7 @@ public final class PlaybackService extends Service {
             MediaPlayer p=new MediaPlayer();
             engine=p;
             p.setAudioAttributes(MUSIC);
+            p.setVolume(volume,volume);
             p.setWakeMode(this,PowerManager.PARTIAL_WAKE_LOCK);
             p.setOnPreparedListener(media->{
                 if(media!=engine)return;
@@ -185,6 +193,17 @@ public final class PlaybackService extends Service {
         }else load(id);
     }
     private void fail(){
+        if(!prepared&&OnlineMusic.trusted(track)&&prefs.contains("artist:"+track)){
+            String alt=prefs.getString("backup:"+track,"");
+            if(!backupTried&&OnlineMusic.trusted(alt)&&alt.startsWith("https://archive.org/download/freepd/")){
+                backupTried=true;prepare(track,alt);return;
+            }
+            if(++failures<3&&prefs.getBoolean("auto",true)){
+                String next=AudioQueue.next(read("queue"),track,1,false,
+                    key->prefs.contains("artist:"+key)&&OnlineMusic.trusted(key));
+                if(next!=null){load(next);return;}
+            }
+        }
         stop();
         Toast.makeText(this,"Audio unavailable. Check the file or stream.",Toast.LENGTH_SHORT).show();
     }
@@ -202,7 +221,7 @@ public final class PlaybackService extends Service {
             pause(false);return;
         }
         try{
-            engine.start();
+            engine.start();failures=0;
             if(!recorded){
                 recorded=true;
                 ArrayList<String> history=read("history");

@@ -13,14 +13,16 @@ public final class PlayerSmoke extends Instrumentation {
     private final String scratch="smoke-"+System.nanoTime();
     private static final String KEY="yt:jNQXAC9IVRw";
 
-    private boolean background;
+    private boolean background,online;
     @Override public void onCreate(Bundle args){
         super.onCreate(args);
+        online=args!=null&&"true".equals(args.getString("online"));
         background=args!=null&&"true".equals(args.getString("background"));
         start();
     }
 
     @Override public void onStart(){
+        if(online){new BackgroundCheck(this).stream();return;}
         if(background){new BackgroundCheck(this).run();return;}
         Bundle result=new Bundle();
         try{
