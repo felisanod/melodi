@@ -14,10 +14,13 @@ final class Catalog {
     static LinkedHashMap<String,String> load(String query,int filter)throws Exception{
         JSONObject client=new JSONObject().put("clientName","WEB_REMIX").put("clientVersion",VERSION).put("hl","en").put("gl","US");
         JSONObject body=new JSONObject().put("context",new JSONObject().put("client",client));
-        body.put(filter==-2?"input":filter<0?"browseId":"query",query);
+        if(filter==-3){
+            body.put("videoId",query).put("playlistId","RDAMVM"+query).put("isAudioOnly",true)
+                .put("enablePersistentPlaylistPanel",true).put("params","wAEB");
+        }else body.put(filter==-2?"input":filter<0?"browseId":"query",query);
         if(filter>0)body.put("params",FILTERS[filter]);
         String base="https://music.youtube.com";
-        HttpsURLConnection c=(HttpsURLConnection)new URL(base+"/youtubei/v1/"+(filter==-2?"music/get_search_suggestions":filter<0?"browse":"search")+"?prettyPrint=false").openConnection();
+        HttpsURLConnection c=(HttpsURLConnection)new URL(base+"/youtubei/v1/"+(filter==-3?"next":filter==-2?"music/get_search_suggestions":filter<0?"browse":"search")+"?prettyPrint=false").openConnection();
         try{
             c.setDoOutput(true);c.setRequestMethod("POST");c.setConnectTimeout(12000);c.setReadTimeout(20000);
             c.setRequestProperty("Content-Type","application/json");
@@ -66,12 +69,22 @@ final class Catalog {
                 if(k.equals("searchSuggestionRenderer")){
                     String value=text(child(child(obj,k),"suggestion"));
                     if(!value.isEmpty())results.put(value,value);
+                }else if(k.equals("playlistPanelVideoRenderer")){
+                    JSONObject row=child(obj,k);
+                    String id=row.optString("videoId"),name=text(child(row,"title"));
+                    String artist=text(child(row,"shortBylineText"));
+                    if(YoutubeId.valid("yt:"+id)&&!name.isEmpty())results.put("v"+id,name+"\n"+artist);
                 }else if(k.equals("musicResponsiveListItemRenderer")||k.equals("musicTwoRowItemRenderer")){
                     JSONObject row=child(obj,k),nav=child(row,"navigationEndpoint");
                     String song=child(row,"playlistItemData").optString("videoId",child(nav,"watchEndpoint").optString("videoId"));
                     String browse=child(nav,"browseEndpoint").optString("browseId");
                     String name=text(row.has("flexColumns")?column(row,0):child(row,"title"));
                     String sub=text(row.has("flexColumns")?column(row,1):child(row,"subtitle"));
+                    if(song.isEmpty()&&browse.isEmpty()){
+                        JSONObject overlay=child(child(row,"overlay"),"musicItemThumbnailOverlayRenderer");
+                        JSONObject button=child(child(overlay,"content"),"musicPlayButtonRenderer");
+                        song=child(child(button,"playNavigationEndpoint"),"watchEndpoint").optString("videoId");
+                    }
                     String key=!song.isEmpty()?"v"+song:"b"+browse;
                     if(key.length()>1&&!name.isEmpty())results.put(key,name+(sub.isEmpty()?"":"\n"+sub));
                 }else walk(obj.opt(k),results);

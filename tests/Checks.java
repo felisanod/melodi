@@ -15,6 +15,9 @@ public class Checks {
         if(!"Album".equals(results.get("b123")))throw new AssertionError();
         System.out.println("Playlist parsing, scheme validation and metadata fixture passed");
         if(args.length>0){
+            if(!Lyrics.lookup(new Lyrics.Track("Melodi QA fixture 64b2aa","Melodi test fixture"),19000,Streams::text).isEmpty())throw new AssertionError();
+            System.out.println("Live synthetic no-match passed");
+            System.out.println("Radio metadata entries: "+Catalog.load("jNQXAC9IVRw",-3).size());
             System.out.println("Suggestions: "+Catalog.load("jazz",-2).size());
             for(String id:new String[]{"FEmusic_charts","FEmusic_explore","jazz"}){
                 try{System.out.println(id+" results: "+Catalog.load(id,id.equals("jazz")?0:-1).size());}
