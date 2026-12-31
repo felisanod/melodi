@@ -1,0 +1,1312 @@
+[
+  {
+    "id": "radio:east",
+    "name": "East Africa Radio",
+    "region": "TZ",
+    "city": "Dar es Salaam",
+    "genres": [
+      "Music",
+      "Sports",
+      "Talk"
+    ],
+    "url": "https://eatv.radioca.st/stream",
+    "keywords": "FM Bongo Flava Kiswahili"
+  },
+  {
+    "id": "radio:clouds",
+    "name": "Clouds FM",
+    "region": "TZ",
+    "city": "Dar es Salaam",
+    "genres": [
+      "Music",
+      "Talk"
+    ],
+    "url": "https://eu6.fastcast4u.com/proxy/cloudsfm?mp=/1",
+    "keywords": "88.5 Bongo Flava Kiswahili"
+  },
+  {
+    "id": "radio:efm",
+    "name": "E-FM Radio",
+    "region": "TZ",
+    "city": "Dar es Salaam",
+    "genres": [
+      "Music",
+      "Sports",
+      "Talk"
+    ],
+    "url": "https://efmradio-atunwadigital.streamguys1.com/efmradio",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:taifa",
+    "name": "TBC Taifa",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://a4.asurahosting.com:8210/radio.mp3",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:kisstz",
+    "name": "Kiss FM Tanzania",
+    "region": "TZ",
+    "city": "Mwanza",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://s3.radio.co/sbe50ddddb/listen",
+    "keywords": "Bongo Flava"
+  },
+  {
+    "id": "radio:one",
+    "name": "Radio One Stereo",
+    "region": "TZ",
+    "city": "Dar es Salaam",
+    "genres": [
+      "News",
+      "Talk",
+      "Music"
+    ],
+    "url": "https://radioonetanzania.radioca.st/stream",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:rfa",
+    "name": "Radio Free Africa",
+    "region": "TZ",
+    "city": "Mwanza",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://s3.radio.co/s8df0149e0/listen",
+    "keywords": "RFA Kiswahili"
+  },
+  {
+    "id": "radio:fumba",
+    "name": "Fumba Town Radio",
+    "region": "TZ",
+    "city": "Zanzibar",
+    "genres": [
+      "Music",
+      "Community",
+      "News"
+    ],
+    "url": "https://stream.perspektiveausland.app/listen/fumba_town_radio/radio.mp3",
+    "metadata": "https://stream.perspektiveausland.app/api/nowplaying/fumba_town_radio",
+    "keywords": "Island"
+  },
+  {
+    "id": "radio:capitaltz",
+    "name": "Capital Radio",
+    "region": "TZ",
+    "city": "Dar es Salaam",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://capitalradio.radioca.st/stream"
+  },
+  {
+    "id": "radio:kizazi",
+    "name": "KiZaZi Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://a4.asurahosting.com:8430/radio.mp3",
+    "keywords": "Bongo Flava Afrobeats Amapiano"
+  },
+  {
+    "id": "radio:jambo",
+    "name": "Jambo FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://cast3.asurahosting.com/proxy/jambocom/stream"
+  },
+  {
+    "id": "radio:ebony",
+    "name": "Ebony FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/zedt9fv1w0hvv"
+  },
+  {
+    "id": "radio:mazingira",
+    "name": "Mazingira FM 91.7",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Community",
+      "News",
+      "Talk"
+    ],
+    "url": "https://radiotadio.co.tz/mazingira-fm-stream"
+  },
+  {
+    "id": "radio:kyela",
+    "name": "Kyela FM 96.1",
+    "region": "TZ",
+    "city": "Mbeya",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://edge.mixlr.com/channel/ehipp"
+  },
+  {
+    "id": "radio:nehestrat",
+    "name": "Nehestrat FM",
+    "region": "TZ",
+    "city": "Dodoma",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://eu8.fastcast4u.com/proxy/nehestratfm?mp=/1"
+  },
+  {
+    "id": "radio:kwizera",
+    "name": "Radio Kwizera",
+    "region": "TZ",
+    "city": "Ngara",
+    "genres": [
+      "Community",
+      "News"
+    ],
+    "url": "https://uk4-vn.mixstream.net/:8052/;listen.mp3"
+  },
+  {
+    "id": "radio:citytz",
+    "name": "City FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://ins3.radiolize.com/radio/8160/radio.mp3"
+  },
+  {
+    "id": "radio:banana",
+    "name": "Banana FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://bananafm.radioca.st/stream"
+  },
+  {
+    "id": "radio:tff",
+    "name": "TFF Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Sports"
+    ],
+    "url": "https://edge.mixlr.com/channel/ofrkn",
+    "keywords": "Football Mpira"
+  },
+  {
+    "id": "radio:mambo",
+    "name": "Mambo Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://radiohost.ifastekpanel.com/listen/mambo-radio/live"
+  },
+  {
+    "id": "radio:bcc",
+    "name": "BCC-FM Radio",
+    "region": "TZ",
+    "city": "Arusha",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://a7.asurahosting.com/listen/bethel_fm/radio.mp3",
+    "keywords": "Jazz"
+  },
+  {
+    "id": "radio:wapo",
+    "name": "Wapo Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://cast3.my-control-panel.com/proxy/john1236/stream"
+  },
+  {
+    "id": "radio:tabora",
+    "name": "Voice of Tabora FM",
+    "region": "TZ",
+    "city": "Tabora",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://cast1.my-control-panel.com/proxy/voicefm/voice"
+  },
+  {
+    "id": "radio:geita",
+    "name": "Ukombozi FM Geita",
+    "region": "TZ",
+    "city": "Geita",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://a12.asurahosting.com/listen/ukombozi_fm_geita/radio.mp3"
+  },
+  {
+    "id": "radio:nuru",
+    "name": "Nuru FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://radiotadio.co.tz/nuru-fm-stream"
+  },
+  {
+    "id": "radio:voria",
+    "name": "Voria FM",
+    "region": "TZ",
+    "city": "Dar es Salaam",
+    "genres": [
+      "Community",
+      "News",
+      "Faith"
+    ],
+    "url": "https://radio.bravecode.net/listen/voriafm/radio.mp3",
+    "keywords": "Gospel"
+  },
+  {
+    "id": "radio:umoja",
+    "name": "Umoja Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/gifgb1bkcysvv"
+  },
+  {
+    "id": "radio:uhai",
+    "name": "Radio Uhai",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://s2.citrus3.com:8050/stream"
+  },
+  {
+    "id": "radio:mwalukasa",
+    "name": "Mwalukasa FM Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/3gtan29ag0hvv"
+  },
+  {
+    "id": "radio:dige",
+    "name": "Dige FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://a9.asurahosting.com:7860/radio.mp3"
+  },
+  {
+    "id": "radio:brand",
+    "name": "Brand FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://eu8.fastcast4u.com/proxy/brandfmradio/stream"
+  },
+  {
+    "id": "radio:babayao",
+    "name": "Baba Yao FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/ztjilv871a2uv"
+  },
+  {
+    "id": "radio:gospeltz",
+    "name": "Gospel Power Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith",
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/o17ib5o4t51vv",
+    "keywords": "Gospel"
+  },
+  {
+    "id": "radio:morning",
+    "name": "Morning Star Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://stream.zeno.fm/4aq1th23pvduv"
+  },
+  {
+    "id": "radio:charisma",
+    "name": "Charisma FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/izjrq7cssrtuv"
+  },
+  {
+    "id": "radio:mariatz",
+    "name": "Radio Maria Tanzania",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://dreamsiteradiocp2.com/proxy/rmtanzania2?mp=%2Fstream%3Fver%3D679444"
+  },
+  {
+    "id": "radio:kulola",
+    "name": "Kulola FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/gguuwi06bcntv"
+  },
+  {
+    "id": "radio:mbingu",
+    "name": "Mbingu Duniani FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://stream.zeno.fm/sx1rtiepnwitv"
+  },
+  {
+    "id": "radio:habari",
+    "name": "Habari Njema Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://uk4-vn.mixstream.net/8084/listen.mp3"
+  },
+  {
+    "id": "radio:idea",
+    "name": "Idea FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://cast1.my-control-panel.com/proxy/ideafm/idea"
+  },
+  {
+    "id": "radio:street",
+    "name": "Street One Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://listen.openstream.co/5234/audio"
+  },
+  {
+    "id": "radio:kgt",
+    "name": "KGT Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/p46rpn6cyy8uv"
+  },
+  {
+    "id": "radio:80s",
+    "name": "80sVibe",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://s28.myradiostream.com/29338/listen.mp3",
+    "keywords": "Oldies"
+  },
+  {
+    "id": "radio:tamu",
+    "name": "Tamu FM",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/dcomssbgoumtv"
+  },
+  {
+    "id": "radio:moro",
+    "name": "Moro Online Radio",
+    "region": "TZ",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/15vv25cpg5zuv"
+  },
+  {
+    "id": "radio:citizen",
+    "name": "Radio Citizen",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "News",
+      "Talk",
+      "Music"
+    ],
+    "url": "https://radiocitizen-atunwadigital.streamguys1.com/radiocitizen/playlist.m3u8",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:jamboke",
+    "name": "Radio Jambo",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "Sports",
+      "Talk",
+      "News"
+    ],
+    "url": "https://radiojambo-atunwadigital.streamguys1.com/radiojambo",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:kisske",
+    "name": "Kiss FM 100",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://atunwadigital.streamguys1.com/kiss100fm",
+    "keywords": "Hip-hop R&B"
+  },
+  {
+    "id": "radio:maisha",
+    "name": "Radio Maisha",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "Music",
+      "Talk"
+    ],
+    "url": "https://radiomaisha-atunwadigital.streamguys1.com/radiomaisha",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:classic",
+    "name": "Classic 105",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "Music",
+      "Talk"
+    ],
+    "url": "https://classic105-atunwadigital.streamguys1.com/classic105"
+  },
+  {
+    "id": "radio:capitalke",
+    "name": "Capital FM 98.4",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "Music",
+      "News"
+    ],
+    "url": "https://capitalfm-atunwadigital.streamguys1.com/capitalfm"
+  },
+  {
+    "id": "radio:kameme",
+    "name": "Kameme FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Talk",
+      "Music"
+    ],
+    "url": "https://kamemefm-atunwadigital.streamguys1.com/kamemefm",
+    "keywords": "Kikuyu"
+  },
+  {
+    "id": "radio:radio47",
+    "name": "Radio 47",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Talk",
+      "News"
+    ],
+    "url": "https://streaming.shoutcast.com/radio-47",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:homeboyz",
+    "name": "Homeboyz Radio",
+    "region": "KE",
+    "city": "Nairobi",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://homeboyzradio-atunwadigital.streamguys1.com/homeboyzradio",
+    "keywords": "Hip-hop"
+  },
+  {
+    "id": "radio:milele",
+    "name": "Milele FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Music",
+      "Talk"
+    ],
+    "url": "https://milelefm-atunwadigital.streamguys1.com/milelefm",
+    "keywords": "Kiswahili"
+  },
+  {
+    "id": "radio:hot96",
+    "name": "Hot 96 FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://hot96-atunwadigital.streamguys1.com/hot96"
+  },
+  {
+    "id": "radio:egesa",
+    "name": "Egesa FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://egesafm-atunwadigital.streamguys1.com/egesafm"
+  },
+  {
+    "id": "radio:inooro",
+    "name": "Inooro FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://inoorofm-atunwadigital.streamguys1.com/inoorofm/playlist.m3u8",
+    "keywords": "Kikuyu"
+  },
+  {
+    "id": "radio:ramogi",
+    "name": "Ramogi FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://ramogifm-atunwadigital.streamguys1.com/ramogifm/playlist.m3u8",
+    "keywords": "Luo"
+  },
+  {
+    "id": "radio:chamgei",
+    "name": "Chamgei FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://chamgeifm-atunwadigital.streamguys1.com/chamgeifm"
+  },
+  {
+    "id": "radio:swahilipot",
+    "name": "Swahilipot FM",
+    "region": "KE",
+    "city": "Mombasa",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://swahilipotfm.out.airtime.pro/swahilipotfm_a"
+  },
+  {
+    "id": "radio:hitske",
+    "name": "Hits Radio Kenya",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/xfdc36hmyk8uv"
+  },
+  {
+    "id": "radio:eastke",
+    "name": "East FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://eastfm-atunwadigital.streamguys1.com/eastfm"
+  },
+  {
+    "id": "radio:mulembe",
+    "name": "Mulembe FM",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://mulembefm-atunwadigital.streamguys1.com/mulembefm"
+  },
+  {
+    "id": "radio:biblia",
+    "name": "Biblia Husema",
+    "region": "KE",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://bhbradio-atunwadigital.streamguys1.com/bhbradio"
+  },
+  {
+    "id": "radio:galaxy",
+    "name": "Galaxy FM 100.2",
+    "region": "UG",
+    "city": "Kampala",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/ahtmyttw5mftv",
+    "keywords": "Afrobeats Hip-hop"
+  },
+  {
+    "id": "radio:simba",
+    "name": "Radio Simba",
+    "region": "UG",
+    "city": "Kampala",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://radiosimba-atunwadigital.streamguys1.com/radiosimba",
+    "keywords": "Luganda"
+  },
+  {
+    "id": "radio:capitalug",
+    "name": "Capital FM 91.2",
+    "region": "UG",
+    "city": "Kampala",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://capitalfm.cloudrad.io/stream"
+  },
+  {
+    "id": "radio:bukedde",
+    "name": "Bukedde FM",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://stream.hydeinnovations.com:2020/stream/bukeddefm/stream",
+    "keywords": "Luganda"
+  },
+  {
+    "id": "radio:nrg",
+    "name": "NRG Radio Uganda",
+    "region": "UG",
+    "city": "Kampala",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://dc4.serverse.com/proxy/nrgugstream/stream"
+  },
+  {
+    "id": "radio:crooze",
+    "name": "Crooze FM 91.2",
+    "region": "UG",
+    "city": "Mbarara",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream-159.zeno.fm/vyxwdk08apxtv"
+  },
+  {
+    "id": "radio:ugdjs",
+    "name": "Uganda DJs",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/muzrp86994zuv",
+    "keywords": "Rumba Hip-hop"
+  },
+  {
+    "id": "radio:baba",
+    "name": "Baba FM 87.7",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/ns28rp24dkhvv"
+  },
+  {
+    "id": "radio:buddu",
+    "name": "Buddu FM",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://dc4.serverse.com/proxy/ccmxrgub/stream"
+  },
+  {
+    "id": "radio:busoga",
+    "name": "Busoga One FM 90.6",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "News"
+    ],
+    "url": "https://stream.zeno.fm/xna2aad7gc9uv"
+  },
+  {
+    "id": "radio:pacis",
+    "name": "Radio Pacis 90.9",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://radiopacisuganda.radioca.st/stream"
+  },
+  {
+    "id": "radio:unity",
+    "name": "Unity FM",
+    "region": "UG",
+    "city": "Lira",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://stream.zeno.fm/1g8bb8ueuuhvv"
+  },
+  {
+    "id": "radio:kdr",
+    "name": "KDR 100.3 FM",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://radiocomnetu.org/kdrfm-stream"
+  },
+  {
+    "id": "radio:radiocity",
+    "name": "Radio City 97.0",
+    "region": "UG",
+    "city": "Kampala",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://cast1.asurahosting.com/proxy/richar16/stream"
+  },
+  {
+    "id": "radio:smart",
+    "name": "Smart FM 89",
+    "region": "UG",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://smart.radioca.st/stream"
+  },
+  {
+    "id": "radio:rwanda",
+    "name": "Radio Rwanda",
+    "region": "RW",
+    "city": "Kigali",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://listen.rba.co.rw:8008/rwanda/"
+  },
+  {
+    "id": "radio:kissrw",
+    "name": "Kiss FM 102.3",
+    "region": "RW",
+    "city": "Kigali",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://kissfm-atunwadigital.streamguys1.com/kissfm"
+  },
+  {
+    "id": "radio:radio10",
+    "name": "Radio 10",
+    "region": "RW",
+    "city": "Kigali",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://radio10rwanda-atunwadigital.streamguys1.com/Radio10Rwanda"
+  },
+  {
+    "id": "radio:energyrw",
+    "name": "Energy Radio",
+    "region": "RW",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://eu7.fastcast4u.com/proxy/energy?mp=%2F1"
+  },
+  {
+    "id": "radio:kc",
+    "name": "KC Radio",
+    "region": "RW",
+    "city": "Kigali",
+    "genres": [
+      "News"
+    ],
+    "url": "https://a1.asurahosting.com/listen/kc_radio/radio.mp3"
+  },
+  {
+    "id": "radio:radioo",
+    "name": "Radio O 92.8",
+    "region": "RW",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/wek79fxvy7zuv"
+  },
+  {
+    "id": "radio:sda",
+    "name": "SDA Radio",
+    "region": "RW",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://stream.zeno.fm/tx5ktvnp4ehvv"
+  },
+  {
+    "id": "radio:iteka",
+    "name": "Iteka FM",
+    "region": "BI",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/nsmhaykzqf9uv"
+  },
+  {
+    "id": "radio:peace",
+    "name": "Radio Peace FM",
+    "region": "BI",
+    "city": "",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://stream.zeno.fm/s0244utefg8uv"
+  },
+  {
+    "id": "radio:mariabi",
+    "name": "Radio Maria Burundi",
+    "region": "BI",
+    "city": "",
+    "genres": [
+      "Faith"
+    ],
+    "url": "https://dreamsiteradiocp2.com/proxy/rmburundi2?mp=%2Fstream"
+  },
+  {
+    "id": "radio:southsudan",
+    "name": "Radio South Sudan",
+    "region": "SS",
+    "city": "",
+    "genres": [
+      "News"
+    ],
+    "url": "https://stream2.svrdedicado.org/8056/stream"
+  },
+  {
+    "id": "radio:darwiish",
+    "name": "Darwiish Radio",
+    "region": "SO",
+    "city": "",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://servidor36-5.brlogic.com:7128/live"
+  },
+  {
+    "id": "radio:congo",
+    "name": "Top Congo FM",
+    "region": "CD",
+    "city": "Kinshasa",
+    "genres": [
+      "News"
+    ],
+    "url": "https://topcongofm2.ice.infomaniak.ch/topcongofm2-64.mp3"
+  },
+  {
+    "id": "radio:okapi",
+    "name": "Radio Okapi",
+    "region": "CD",
+    "city": "Kinshasa",
+    "genres": [
+      "News",
+      "Talk"
+    ],
+    "url": "https://servidor30-5.brlogic.com:7090/live"
+  },
+  {
+    "id": "radio:mixcd",
+    "name": "Radio Mix Congolaise",
+    "region": "CD",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/qe5g83upga0uv",
+    "keywords": "Soukous"
+  },
+  {
+    "id": "radio:unigom",
+    "name": "Canal Unigom 105.5",
+    "region": "CD",
+    "city": "Goma",
+    "genres": [
+      "Community"
+    ],
+    "url": "https://stream-179.surfernetwork.com/fggeivo12mruv"
+  },
+  {
+    "id": "radio:ndule",
+    "name": "Ndulé Vibe",
+    "region": "CD",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://manager11.streamradio.fr:3125/radio",
+    "keywords": "Afrobeats"
+  },
+  {
+    "id": "radio:sheger",
+    "name": "Sheger FM",
+    "region": "ET",
+    "city": "Addis Ababa",
+    "genres": [
+      "Talk"
+    ],
+    "url": "https://stream.zeno.fm/y91n1vtbaw5tv"
+  },
+  {
+    "id": "radio:ethio",
+    "name": "Ethio FM 107.8",
+    "region": "ET",
+    "city": "Addis Ababa",
+    "genres": [
+      "News"
+    ],
+    "url": "https://stream.zeno.fm/72y045deqeruv"
+  },
+  {
+    "id": "radio:arada",
+    "name": "Arada FM 95.1",
+    "region": "ET",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/6immfxu3d5lvv"
+  },
+  {
+    "id": "radio:tirita",
+    "name": "Tirita 97.6 FM",
+    "region": "ET",
+    "city": "",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/x751reg18zhvv"
+  },
+  {
+    "id": "radio:addis",
+    "name": "FM Addis 97.1",
+    "region": "ET",
+    "city": "Addis Ababa",
+    "genres": [
+      "Variety"
+    ],
+    "url": "https://stream.zeno.fm/rb6wbrap7yzuv"
+  },
+  {
+    "id": "radio:tizta",
+    "name": "Tizta FM",
+    "region": "ET",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/55nlq5yzqlftv"
+  },
+  {
+    "id": "radio:amharic",
+    "name": "Amharic Live Sport",
+    "region": "ET",
+    "city": "",
+    "genres": [
+      "Sports"
+    ],
+    "url": "https://stream.zeno.fm/bqtruhn4q98uv",
+    "keywords": "Football"
+  },
+  {
+    "id": "radio:rising",
+    "name": "Afrobeats Rising Radio",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://radio.nitro-server.uk/listen/frobeatsisingadio/radio.mp3",
+    "metadata": "https://radio.nitro-server.uk/api/nowplaying/frobeatsisingadio",
+    "keywords": "Afrobeats Afropop & Amapiano"
+  },
+  {
+    "id": "radio:hit-radio",
+    "name": "Hit-Radio",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://hit-radio.stream.laut.fm/hit-radio",
+    "metadata": "https://api.laut.fm/station/hit-radio/current_song",
+    "keywords": "Hits Pop & chart hits"
+  },
+  {
+    "id": "radio:pop",
+    "name": "Pop",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://pop.stream.laut.fm/pop",
+    "metadata": "https://api.laut.fm/station/pop/current_song",
+    "keywords": "Hits International pop"
+  },
+  {
+    "id": "radio:africahit",
+    "name": "Africa Hit Radio",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://streaming.radio.co/s9d16ca848/listen",
+    "keywords": "Afrobeats Afrobeats & African hits"
+  },
+  {
+    "id": "radio:power",
+    "name": "PowerHitz Power1",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://live.powerhitz.com/1power",
+    "keywords": "Hip-hop Hip-hop & R&B"
+  },
+  {
+    "id": "radio:piano",
+    "name": "Amapiano FM",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.zeno.fm/xs6zeac1ts8uv",
+    "keywords": "Amapiano South Africa"
+  },
+  {
+    "id": "radio:charts",
+    "name": "Charts",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://charts.stream.laut.fm/charts",
+    "metadata": "https://api.laut.fm/station/charts/current_song",
+    "keywords": "Hits Chart hits"
+  },
+  {
+    "id": "radio:softlife",
+    "name": "Softlife Afrofusion Radio",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://a10.asurahosting.com:7540/radio.mp3",
+    "keywords": "Afrobeats Afro R&B & love songs"
+  },
+  {
+    "id": "radio:southside",
+    "name": "Southside Stereo",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://radio.southsidestereo.co.za/listen/southsidestereo/radio.mp3",
+    "metadata": "https://radio.southsidestereo.co.za/api/nowplaying/southsidestereo",
+    "keywords": "Amapiano Hip-hop & Amapiano"
+  },
+  {
+    "id": "radio:bigfm",
+    "name": "bigFM Afrobeats",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://stream.bigfm.de/dancehall/mp3-128/radio-browser",
+    "keywords": "Afrobeats Afrobeats & dancehall"
+  },
+  {
+    "id": "radio:top40",
+    "name": "Top 40",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://top40.stream.laut.fm/top40",
+    "metadata": "https://api.laut.fm/station/top40/current_song",
+    "keywords": "Hits Top 40 & throwbacks"
+  },
+  {
+    "id": "radio:bantz",
+    "name": "Bantz Radio",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://radio.bantz.tv/live.mp3",
+    "keywords": "Afrobeats Lagos · Afrobeats & hip-hop"
+  },
+  {
+    "id": "radio:1live",
+    "name": "1LIVE RnB & Hip Hop",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://wdr-1live-hiphoprnb.icecast.wdr.de/wdr/1live/hiphoprnb/mp3/128/stream.mp3",
+    "keywords": "Hip-hop R&B & hip-hop"
+  },
+  {
+    "id": "radio:afri",
+    "name": "AfriOnde Afrobeat",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://live.afrionde.fr/afrionde8",
+    "keywords": "Afrobeats Afropop & Amapiano"
+  },
+  {
+    "id": "radio:city",
+    "name": "City HipHop R&B",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://play.global.audio/cityrabhi.aac",
+    "keywords": "Hip-hop Hip-hop & R&B"
+  },
+  {
+    "id": "radio:hits1",
+    "name": "Hits 1",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://radio7.pro-fhi.net/radio/9006/hits1hd",
+    "keywords": "Hits Pop & dance"
+  },
+  {
+    "id": "radio:hits",
+    "name": "Hits",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://hits.stream.laut.fm/hits",
+    "metadata": "https://api.laut.fm/station/hits/current_song",
+    "keywords": "Hits Pop, dance & rock"
+  },
+  {
+    "id": "radio:drums",
+    "name": "Drums Radio",
+    "region": "INT",
+    "city": "",
+    "genres": [
+      "Music"
+    ],
+    "url": "https://uksoutha.streaming.broadcast.radio/drums-radio",
+    "keywords": "Amapiano Afro house & dance"
+  }
+]

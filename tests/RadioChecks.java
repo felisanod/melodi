@@ -1,51 +1,58 @@
 package dev.felisanod.melodi;
 
+import java.io.*;
 import java.util.*;
-import org.json.JSONObject;
+import org.json.*;
 
-/** Station directory and title feeds. No request in this test uses an audio URL. */
+/** Local directory checks only. No test requests broadcast audio. */
 public final class RadioChecks {
-    static void check(boolean valid,String message){
-        if(!valid)throw new AssertionError(message);
-    }
+    static void check(boolean valid,String msg){if(!valid)throw new AssertionError(msg);}
     public static void main(String[] args)throws Exception{
-        Set<String> urls=new HashSet<>(),genres=new HashSet<>();
-        List<String> ids=new ArrayList<>();
-        int feeds=0,reachable=0;
-        boolean live=args.length>0&&"live".equals(args[0]);
-        for(RadioStation station:RadioStation.all()){
-            check(RadioStation.get(station.id)==station&&station.id.startsWith("radio:"),"Invalid key");
-            ids.add(station.id);
-            genres.add(station.genre);
-            check(urls.add(Streams.checked(station.stream).toString()),"Duplicate station");
-            check(station.matches(station.genre,"")&&station.matches("All",station.name),"Search by name");
-            if(!station.metadata.isEmpty()){
-                feeds++;
-                String path=Streams.checked(station.metadata).getPath();
-                check(path.endsWith("/current_song")||path.startsWith("/api/nowplaying/"),"Unexpected feed");
-                if(live){
-                    try{station.currentSong();reachable++;}
-                    catch(Exception e){System.out.println("Title feed unavailable for "+station.id+": "+e);}
-                }
+        Directory d=new Directory(new FileInputStream(args[0]));
+        List<String> all=d.select("","",""),east=d.select("EA","",""),tz=d.select("TZ","","");
+        check(all.size()==122&&east.size()==104&&tz.size()==45,"Station counts");
+        check(new HashSet<>(all).size()==all.size()&&tz.get(0).equals("radio:east"),"Identity and order");
+        check(!east.contains("radio:pop")&&east.contains("radio:simba"),"Regional selection");
+        for(String cc:Directory.REGIONS.keySet())check(!d.select(cc,"","").isEmpty(),"Missing "+cc);
+        for(String genre:Directory.GENRES){
+            check(!d.select("TZ",genre,"").isEmpty(),"Missing "+genre);
+            check(!d.select("TZ","",Directory.style(genre,true)).isEmpty(),"Kiswahili query");
+        }
+        check(d.select("TZ","Music","Bongo Flava").contains("radio:clouds"),"Bongo Flava");
+        check(d.select("","News","TAIFA habari").contains("radio:taifa"),"Swahili");
+        check(d.select("","Music","Zanzibar").contains("radio:fumba"),"City");
+        check(d.select("","Music","eFM dar").contains("radio:efm"),"Hyphenation");
+        check(d.select("KE","","Kiss").equals(Collections.singletonList("radio:kisske")),"Country filter");
+        check(d.select("CD","","ndule").contains("radio:ndule"),"Accents");
+        check(d.select("TZ","","Radio Simba").isEmpty(),"Wrong country");
+        List<String> migrated=d.restore("[\"radio:east\",\"yt:old\",\"content://old\",\"radio:east\",\"radio:pop\"]");
+        check(migrated.equals(Arrays.asList("radio:east","radio:pop")),"Saved migration");
+        check(d.restore("invalid").isEmpty(),"Invalid preferences");
+        check("radio:east".equals(Directory.adjacent(migrated,"radio:pop",1)),"Next wraps");
+        check("radio:pop".equals(Directory.adjacent(migrated,"radio:east",-1)),"Previous wraps");
+        check(Directory.adjacent(Collections.emptyList(),"radio:east",1)==null,"Empty queue");
+        int metadata=0;
+        for(String id:all){
+            RadioStation s=d.get(id);
+            check(!s.description(true).isEmpty()&&!s.description(false).isEmpty(),"Station subtitle");
+            check(s.stream.startsWith("https://")&&!s.stream.contains("zt="),"Persistent HTTPS");
+            if(!s.metadata.isEmpty()){
+                check(s.metadata.contains("/api/nowplaying/")||s.metadata.endsWith("/current_song"),"Title endpoint");
+                metadata++;
             }
         }
-        check(ids.size()==24&&genres.size()==5&&feeds==8,"Incomplete directory");
-        check(!RadioStation.isRadio("radio:unknown")&&!RadioStation.isRadio("radio:https://example.org"),"Invalid station");
-        check(RadioStation.get("radio:kizazi").matches("East Africa","flava BONGO"),"Style query");
-        check(!RadioStation.get("radio:kizazi").matches("Hits","bongo"),"Genre filter");
-        check(RadioStation.get("radio:power").matches("All","hiphop"),"Hyphenated style");
-        check(ids.get(0).equals(AudioQueue.next(ids,ids.get(ids.size()-1),1,true,RadioStation::isRadio)),"Wrap stations");
+        check(metadata==8,"Metadata coverage");
         JSONObject song=new JSONObject().put("type","song").put("title","Fixture\n Title")
             .put("artist",new JSONObject().put("name","Example"));
         check("Example · Fixture Title".equals(RadioStation.parseTitle(song)),"laut.fm format");
         check(RadioStation.parseTitle(song.put("type","ad")).isEmpty(),"Ignore ad");
         JSONObject azura=new JSONObject().put("now_playing",new JSONObject().put("song",new JSONObject().put("text","Test metadata")));
         check("Test metadata".equals(RadioStation.parseTitle(azura)),"AzuraCast format");
-        check(RadioStation.parseTitle(azura.put("is_online",false)).isEmpty(),"Ignore offline station");
-        System.out.println("Radio directory, filters, station queue and metadata fixtures passed");
-        if(live){
-            System.out.println("Radio metadata feeds responding: "+reachable+"/"+feeds);
-            check(reachable>0,"No station metadata available");
+        check(RadioStation.parseTitle(azura.put("is_online",false)).isEmpty(),"Offline station");
+        for(String url:new String[]{"http://example.com","https://name@example.com","file://example.com"}){
+            try{Streams.checked(url);throw new AssertionError("Unsafe URL accepted");}catch(IOException expected){}
         }
+        System.out.println("PASS: "+all.size()+" stations, "+east.size()+" regional, "+tz.size()+" Tanzanian");
+        System.out.println("Directory, genre and bilingual search, migration, queue, metadata and URL checks passed");
     }
 }

@@ -2,80 +2,146 @@ package dev.felisanod.melodi;
 
 import android.app.*;
 import android.content.*;
+import android.graphics.*;
+import android.media.session.*;
 import android.os.*;
+import android.util.Base64;
+import android.view.*;
+import java.io.*;
+import java.nio.*;
+import java.util.function.BooleanSupplier;
 
-/** Standalone, opt-in connected test. Uses a non-musical clip and synthetic cues. */
+/** Uses a private test store and a generated WAV throughout. No broadcaster requests. */
 public final class PlayerSmoke extends Instrumentation {
+    private final String scratch="radio-test-"+System.nanoTime();
     private MainActivity app;
-    private volatile String failure;
-    private volatile boolean playing,paused,seeked,queried;
-    private int settled;
-    private final String scratch="smoke-"+System.nanoTime();
-    private static final String KEY="yt:jNQXAC9IVRw";
-
-    private boolean background,online,radio;
+    private RadioStore store;
+    private boolean matched,lock,preview;
+    private int connections;
+    private MediaController controller;
     @Override public void onCreate(Bundle args){
         super.onCreate(args);
-        radio=args!=null&&"true".equals(args.getString("radio"));
-        online=args!=null&&"true".equals(args.getString("online"));
-        background=args!=null&&"true".equals(args.getString("background"));
+        lock=args!=null&&"true".equals(args.getString("lock"));
+        preview=args!=null&&"true".equals(args.getString("preview"));
         start();
     }
-
-    @Override public void onStart(){
-        if(radio){new BackgroundCheck(this).radio();return;}
-        if(online){new BackgroundCheck(this).stream();return;}
-        if(background){new BackgroundCheck(this).run();return;}
-        Bundle result=new Bundle();
-        try{
-            app=(MainActivity)startActivitySync(new Intent(getTargetContext(),MainActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
-            runOnMainSync(()->{
-                // Isolate all test data before invoking any player actions.
-                app.prefs=app.getSharedPreferences(scratch,Context.MODE_PRIVATE);
-                app.library.clear();app.queue.clear();app.history.clear();
-                app.remember(KEY,"Player timing test\nSong • Fixture Artist • Test");
-                app.lyricSource=url->{
-                    if(!url.equals("https://lrclib.net/api/search?track_name=Player+timing+test&artist_name=Fixture+Artist"))
-                        throw new java.io.IOException("Unexpected metadata");
-                    queried=true;
-                    return new org.json.JSONArray().put(new org.json.JSONObject()
-                        .put("trackName","Player timing test").put("artistName","Fixture Artist")
-                        .put("duration",19).put("syncedLyrics","[00:00.00]First cue\n[00:01.00]Second cue\n[00:07.00]Third cue")).toString();
-                };
-                app.play(KEY);
-            });
-            for(int i=0;i<85&&!seeked&&failure==null;i++){
-                SystemClock.sleep(500);
-                runOnMainSync(()->{
-                    if(app.videoFailed||app.video==null){failure="Player unavailable "+app.now.status.getText();return;}
-                    if(!playing&&app.video.state==1&&app.position>=1100&&app.position<7000){
-                        if(!queried||!"LRCLIB".equals(app.lyricStatus)||!"Second cue".contentEquals(app.lyrics.getText())){failure="Wrong active line";return;}
-                        playing=true;app.toggle.performClick();
-                    }else if(playing&&!paused&&app.video.state==2){
-                        paused=true;
-                        app.now.list.performItemClick(null,2,2);
-                    }else if(paused&&app.video.state==2&&app.position>=7000&&"Third cue".contentEquals(app.lyrics.getText())){
-                        seeked=++settled>=3;
-                    }
-                });
-            }
-            runOnMainSync(()->{
-                result.putString("state",app.video==null?"none":Integer.toString(app.video.state));
-                result.putString("progress",app.position+"/"+app.duration);
-                result.putString("player",app.now.status.getText().toString());
-                app.now.back();
-                if(app.video!=null||app.now.shown())failure="Player teardown";
-            });
-            if(!seeked&&failure==null)failure="Timed out";
-        }catch(Throwable ex){failure=ex.toString();}
-        finally{
-            if(app!=null)runOnMainSync(()->app.finish());
-            getTargetContext().deleteSharedPreferences(scratch);
+    private void await(String label,BooleanSupplier test){
+        for(int i=0;i<100;i++){
+            runOnMainSync(()->matched=test.getAsBoolean());
+            if(matched)return;
+            SystemClock.sleep(100);
         }
-        result.putString("stream","\nAutomatic query "+queried+", playback "+playing+", pause "+paused+", lyric seek "+seeked+
-            ", state "+result.getString("state")+", position "+result.getString("progress")+
-            ", status "+result.getString("player")+"\n"+(failure==null?"PASS":failure)+"\n");
+        throw new AssertionError(label);
+    }
+    private void report(String text){
+        Bundle b=new Bundle();b.putString("stream","\n"+text+"\n");sendStatus(1,b);
+    }
+    private void preview(String screen){
+        if(!preview)return;
+        waitForIdleSync();SystemClock.sleep(220);
+        ByteArrayOutputStream data=new ByteArrayOutputStream();
+        runOnMainSync(()->{
+            View v=app.findViewById(android.R.id.content);
+            float scale=540f/v.getWidth();
+            Bitmap image=Bitmap.createBitmap(540,Math.round(v.getHeight()*scale),Bitmap.Config.ARGB_8888);
+            Canvas c=new Canvas(image);c.scale(scale,scale);v.draw(c);
+            image.compress(Bitmap.CompressFormat.PNG,100,data);
+            image.recycle();
+        });
+        String png=Base64.encodeToString(data.toByteArray(),Base64.NO_WRAP);
+        for(int i=0;i<png.length();i+=16000)report("PNG "+screen+" "+png.substring(i,Math.min(i+16000,png.length())));
+    }
+    private void silence(File file)throws IOException{
+        int size=60*8000*2;
+        ByteBuffer data=ByteBuffer.allocate(44+size).order(ByteOrder.LITTLE_ENDIAN);
+        data.put("RIFF".getBytes()).putInt(36+size).put("WAVEfmt ".getBytes()).putInt(16)
+            .putShort((short)1).putShort((short)1).putInt(8000).putInt(16000).putShort((short)2)
+            .putShort((short)16).put("data".getBytes()).putInt(size);
+        try(FileOutputStream out=new FileOutputStream(file)){out.write(data.array());}
+    }
+    @Override public void onStart(){
+        Bundle result=new Bundle();
+        Context ctx=getTargetContext();
+        File file=new File(ctx.getCacheDir(),scratch+".wav");
+        String failure=null;
+        try{
+            silence(file);
+            ctx.getSharedPreferences(scratch+"-old",0).edit().putString("songs","[\"radio:pop\",\"yt:old\"]")
+                .putString("history","[\"radio:efm\",\"content://test\"]").commit();
+            store=new RadioStore(ctx,scratch,scratch+"-old");
+            if(store.saved.size()!=1||store.recent.size()!=1)throw new AssertionError("Migration");
+            store.sw=false;RadioStore.useTestStore(store);
+            app=(MainActivity)startActivitySync(new Intent(ctx,MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            await("Home",()->app.service!=null&&app.visible().size()==45&&app.current()==null);
+            runOnMainSync(()->{
+                app.service.fetchMetadata=false;
+                app.service.playerFactory=()->new android.media.MediaPlayer(){
+                    @Override public void setDataSource(String path)throws IOException{
+                        if(!path.equals(app.service.station.stream))throw new IOException("Station mismatch");
+                        connections++;
+                        super.setDataSource(file.getAbsolutePath());
+                    }
+                };
+            });
+            preview("home");
+            runOnMainSync(()->{app.saved("radio:east");app.navigate(MainActivity.FAVORITES);});
+            await("Favorites",()->app.visible().size()==2&&app.visible().get(0).equals("radio:east"));
+            runOnMainSync(()->{app.query="mwanza";app.tab=MainActivity.FIND;app.changeLanguage();});
+            await("Swahili search",()->store.sw&&app.visible().contains("radio:kisstz")&&app.visible().contains("radio:rfa"));
+            preview("search");
+            runOnMainSync(()->{
+                app.navigate(MainActivity.HOME);
+                app.tune("radio:east",app.visible());
+            });
+            await("First playback",()->app.playing("radio:east")&&connections==1&&app.service.position()>150);
+            runOnMainSync(()->{controller=app.getMediaController();app.expand();app.service.setTimer(15);});
+            await("Full player",()->app.expanded&&app.service.remaining()==15&&store.recent.get(0).equals("radio:east"));
+            preview("player");
+            runOnMainSync(()->{app.service.setTimer(0);app.collapse();});
+            preview("mini");
+            if(controller==null||(controller.getPlaybackState().getActions()&PlaybackState.ACTION_SEEK_TO)!=0)
+                throw new AssertionError("Live media session");
+            report("PASS migration, home, favorites, search, language, player, timer and disabled seek");
+            PowerManager power=ctx.getSystemService(PowerManager.class);
+            if(lock){
+                report("READY_FOR_SCREEN_OFF");
+                await("Screen off",()->!power.isInteractive());
+            }else{
+                runOnMainSync(()->app.moveTaskToBack(true));
+                await("Background",()->!app.hasWindowFocus());
+            }
+            MediaController.TransportControls controls=controller.getTransportControls();
+            controls.pause();
+            await("Pause",()->app.service.state==PlaybackService.State.PAUSED);
+            controls.play();
+            await("Resume",()->app.playing("radio:east")&&connections==2);
+            controls.skipToNext();
+            await("Next",()->app.playing("radio:clouds"));
+            controls.skipToPrevious();
+            await("Previous",()->app.playing("radio:east"));
+            if(lock&&power.isInteractive())throw new AssertionError("Screen woke during controls");
+            report("PASS background pause, reconnect, next and previous");
+            int[] pos=new int[2];
+            runOnMainSync(()->pos[0]=app.service.position());
+            SystemClock.sleep(6000);
+            runOnMainSync(()->pos[1]=app.service.position());
+            boolean keyguard=ctx.getSystemService(KeyguardManager.class).isKeyguardLocked();
+            report("Silent fixture "+pos[0]+" to "+pos[1]+" ms, keyguard="+keyguard);
+            if(pos[1]-pos[0]<5000)throw new AssertionError("No progress");
+            if(lock&&(power.isInteractive()||!keyguard))throw new AssertionError("Phone woke or not locked");
+            controls.stop();
+            await("Stop",()->app.current()==null);
+        }catch(Throwable e){failure=e.toString();}
+        finally{
+            if(app!=null)runOnMainSync(()->{
+                if(app.service!=null)app.service.stop();
+                app.finish();
+            });
+            RadioStore.useTestStore(null);
+            file.delete();ctx.deleteSharedPreferences(scratch);ctx.deleteSharedPreferences(scratch+"-old");
+        }
+        result.putString("stream","\n"+(failure==null?"Radio checks PASS":failure)+"\n");
         finish(failure==null?Activity.RESULT_OK:Activity.RESULT_CANCELED,result);
     }
 }

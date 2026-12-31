@@ -2,7 +2,6 @@ package dev.felisanod.melodi;
 
 import java.io.*;
 import java.net.*;
-import java.util.*;
 import javax.net.ssl.HttpsURLConnection;
 
 final class Streams {
@@ -20,7 +19,7 @@ final class Streams {
             try {
                 c.setInstanceFollowRedirects(false);
                 c.setConnectTimeout(12000); c.setReadTimeout(20000);
-                c.setRequestProperty("User-Agent","Melodi/1.5 (https://github.com/felisanod/melodi)");
+                c.setRequestProperty("User-Agent","Melodi/2.0 (https://github.com/felisanod/melodi)");
                 int code=c.getResponseCode();
                 if(code>=300&&code<400&&c.getHeaderField("Location")!=null){
                     target=checked(new URL(target,c.getHeaderField("Location")).toString());
@@ -47,22 +46,5 @@ final class Streams {
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
         copy(url,bytes,2097152);
         return bytes.toString("UTF-8");
-    }
-    static LinkedHashMap<String,String> playlist(String base,String body)throws IOException{
-        LinkedHashMap<String,String> items=new LinkedHashMap<>();
-        String name="";
-        for(String raw:body.replace("\uFEFF","").split("\n")){
-            String line=raw.trim();
-            if(line.startsWith("#EXT-X-"))throw new IOException("Add HLS as a single stream");
-            if(line.startsWith("#EXTINF:")&&line.contains(","))name=line.substring(line.indexOf(',')+1).trim();
-            if(line.startsWith("#")||line.isEmpty())continue;
-            URL url=checked(new URL(checked(base),line).toString());
-            String path=url.getPath();
-            items.put(url.toString(),name.isEmpty()?path.substring(path.lastIndexOf('/')+1):name);
-            name="";
-            if(items.size()>500)throw new IOException("Maximum 500 tracks per import");
-        }
-        if(items.isEmpty())throw new IOException("Empty playlist");
-        return items;
     }
 }
