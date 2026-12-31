@@ -31,7 +31,7 @@ public final class PlaybackService extends Service {
     private PendingIntent open;
     private MediaPlayer engine;
     private int generation,retries;
-    private boolean registered,resumeOnGain;
+    private boolean registered,resumeOnGain,ducked;
     private String song="";
     private long sleepAt;
     RadioStation station;
@@ -74,12 +74,8 @@ public final class PlaybackService extends Service {
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
         manager=getSystemService(AudioManager.class);
         focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(MUSIC).setWillPauseWhenDucked(true)
-            .setOnAudioFocusChangeListener(change->{
-                if(change==AudioManager.AUDIOFOCUS_GAIN&&resumeOnGain) resume();
-                else if(change==AudioManager.AUDIOFOCUS_LOSS) pause(false);
-                else if(change<0&&active()) pause(true);
-            },main).build();
+            .setAudioAttributes(MUSIC).setWillPauseWhenDucked(false)
+            .setOnAudioFocusChangeListener(this::onFocusChange,main).build();
         open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
         session=new MediaSession(this,"Melodi Radio");
@@ -92,6 +88,30 @@ public final class PlaybackService extends Service {
             @Override public void onSkipToNext(){skip(1);}
             @Override public void onSkipToPrevious(){skip(-1);}
         },main);
+    }
+    void onFocusChange(int change){
+        switch(change){
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK:
+                // Android normally ducks media itself. Some devices delegate it to the player.
+                if(state==State.PLAYING&&!ducked){
+                    engine.setVolume(0.35f,0.35f);
+                    ducked=true;
+                }
+                break;
+            case AudioManager.AUDIOFOCUS_GAIN:
+                if(ducked){
+                    engine.setVolume(1f,1f);
+                    ducked=false;
+                }
+                if(resumeOnGain)resume();
+                break;
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+                if(active())pause(true);
+                break;
+            case AudioManager.AUDIOFOCUS_LOSS:
+                pause(false);
+                break;
+        }
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId){
         String action=intent==null?"":intent.getAction();
@@ -236,6 +256,7 @@ public final class PlaybackService extends Service {
     private void notifyUi(){if(listener!=null)listener.run();}
     private void closeEngine(){
         generation++;
+        ducked=false;
         for(Runnable job:new Runnable[]{timeout,retry,poll,stable,expire})main.removeCallbacks(job);
         if(titleTask!=null){titleTask.cancel(true);titleTask=null;}
         if(engine!=null){engine.release();engine=null;}

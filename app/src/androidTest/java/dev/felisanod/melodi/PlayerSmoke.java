@@ -3,6 +3,7 @@ package dev.felisanod.melodi;
 import android.app.*;
 import android.content.*;
 import android.graphics.*;
+import android.media.AudioManager;
 import android.media.session.*;
 import android.os.*;
 import android.util.Base64;
@@ -18,6 +19,7 @@ public final class PlayerSmoke extends Instrumentation {
     private RadioStore store;
     private boolean matched,lock,preview;
     private int connections;
+    private float volume=1f;
     private MediaController controller;
     @Override public void onCreate(Bundle args){
         super.onCreate(args);
@@ -59,6 +61,19 @@ public final class PlayerSmoke extends Instrumentation {
             .putShort((short)16).put("data".getBytes()).putInt(size);
         try(FileOutputStream out=new FileOutputStream(file)){out.write(data.array());}
     }
+    private void checkNotification(){
+        int[] before=new int[1];
+        runOnMainSync(()->{
+            before[0]=app.service.position();
+            app.service.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK);
+            app.service.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK);
+        });
+        await("Notification must lower volume without reconnecting",()->volume>0f&&volume<1f&&
+            connections==1&&app.playing("radio:east")&&app.service.position()>before[0]+500);
+        runOnMainSync(()->app.service.onFocusChange(AudioManager.AUDIOFOCUS_GAIN));
+        await("Focus gain must restore volume",()->volume==1f&&connections==1&&app.playing("radio:east"));
+        report("PASS notification duck, uninterrupted playback and volume restoration");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         Context ctx=getTargetContext();
@@ -77,6 +92,10 @@ public final class PlayerSmoke extends Instrumentation {
             runOnMainSync(()->{
                 app.service.fetchMetadata=false;
                 app.service.playerFactory=()->new android.media.MediaPlayer(){
+                    @Override public void setVolume(float left,float right){
+                        super.setVolume(left,right);
+                        volume=left==right?left:-1f;
+                    }
                     @Override public void setDataSource(String path)throws IOException{
                         if(!path.equals(app.service.station.stream))throw new IOException("Station mismatch");
                         connections++;
@@ -112,10 +131,17 @@ public final class PlayerSmoke extends Instrumentation {
                 await("Background",()->!app.hasWindowFocus());
             }
             MediaController.TransportControls controls=controller.getTransportControls();
+            checkNotification();
             controls.pause();
             await("Pause",()->app.service.state==PlaybackService.State.PAUSED);
+            runOnMainSync(()->app.service.onFocusChange(AudioManager.AUDIOFOCUS_GAIN));
+            await("Stay paused after focus gain",()->app.service.state==PlaybackService.State.PAUSED&&connections==1);
             controls.play();
             await("Resume",()->app.playing("radio:east")&&connections==2);
+            runOnMainSync(()->app.service.onFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT));
+            await("Full interruption",()->app.service.state==PlaybackService.State.PAUSED);
+            runOnMainSync(()->app.service.onFocusChange(AudioManager.AUDIOFOCUS_GAIN));
+            await("Resume after full interruption",()->app.playing("radio:east")&&connections==3);
             controls.skipToNext();
             await("Next",()->app.playing("radio:clouds"));
             controls.skipToPrevious();
