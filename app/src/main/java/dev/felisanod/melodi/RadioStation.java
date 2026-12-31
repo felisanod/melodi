@@ -6,13 +6,18 @@ import org.json.*;
 
 /** A directory record, never a recording. Only stable IDs go into preferences. */
 final class RadioStation {
-    final String id,name,region,city,stream,metadata;
+    final String id,name,region,city,stream,metadata,logo;
+    final boolean darkLogo;
     final List<String> genres;
     private final String searchTerms;
 
     RadioStation(JSONObject row) throws Exception {
         id=row.getString("id");
         name=row.getString("name");
+        logo=row.getString("logo");
+        darkLogo=row.optBoolean("darkLogo",false);
+        if(!logo.matches("[a-z0-9-]+[.](png|jpg|webp)")||!id.equals("radio:"+logo.substring(0,logo.lastIndexOf('.'))))
+            throw new JSONException("Logo does not match station "+id);
         region=row.getString("region");
         city=row.getString("city");
         stream=Streams.checked(row.getString("url")).toString();

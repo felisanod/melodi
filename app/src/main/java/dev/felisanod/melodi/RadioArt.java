@@ -5,39 +5,27 @@ import android.graphics.*;
 import android.view.View;
 import java.util.*;
 
-/** Original artwork drawn at the device's resolution. No station logo requests. */
+/** Native controls and locally bundled station artwork. */
 final class RadioArt extends View {
     static final int LOGO=1, RADIO=2, SEARCH=3, HEART=4, SAVED=5, CLOCK=6, TIMER=7, SETTINGS=8,
         DOWN=9, PLAY=10, PAUSE=11, PREV=12, NEXT=13, STOP=14, CLOSE=15, EQUALIZER=16, FILTER=17,
         COAST=18, BADGE=19, DIAL=20;
     static final int GOLD=0xffffce55, MINT=0xff5ce0bc;
-    private static final int[][] PALETTES={
-        {0xffef7259,0xff992a35},{0xff1573c6,0xff12336d},{0xff845ce3,0xff442e81},
-        {0xff0aa598,0xff03524c},{0xffe64e88,0xff891551},{0xff33729a,0xff0b405a},
-        {0xffe29039,0xff9b4014},{0xff789443,0xff285738}};
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path shape=new Path();
     int kind,tint;
-    private int palette;
-    private String letters="";
+    private RadioStation bound;
+    private Bitmap image;
     RadioArt(Context c,int type,int color){super(c);kind=type;tint=color;}
     void icon(int type,int color){kind=type;tint=color;invalidate();}
     void station(RadioStation s){
-        palette=Math.floorMod(s.id.hashCode(),PALETTES.length);
-        StringBuilder initials=new StringBuilder();
-        for(String part:s.name.split("[ -]+")){
-            if(!part.equalsIgnoreCase("FM")&&!part.isEmpty())initials.append(part.charAt(0));
-            if(initials.length()==3)break;
-        }
-        letters=initials.toString().toUpperCase(Locale.ROOT);
-        switch(s.id){
-            case "radio:east": letters="EA";palette=0;break;
-            case "radio:clouds": letters="CL";palette=1;break;
-            case "radio:efm": letters="E";palette=6;break;
-            case "radio:taifa": letters="TBC";palette=3;break;
-            case "radio:kisstz": letters="K";palette=4;break;
-            case "radio:one": letters="01";palette=2;break;
-        }
+        if(bound==s)return;
+        bound=s;
+        StationLogos logos=RadioStore.get(getContext()).logos;
+        image=logos.load(s,bitmap->{
+            // A ListView row may have been recycled while the image was decoding.
+            if(bound==s){image=bitmap;invalidate();}
+        });
         invalidate();
     }
     private void fill(int color){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);}
@@ -109,25 +97,21 @@ final class RadioArt extends View {
         }
     }
     private void badge(Canvas c){
-        int[] colors=PALETTES[palette];
         if(kind==DIAL){
             for(int i=0;i<90;i++){
                 fill(i%5==0?GOLD:0x667ce4d4);
                 p.setStrokeWidth(i%5==0?0.8f:0.42f);
                 c.drawLine(50,1,50,i%5==0?6:3.2f,p);c.rotate(4,50,50);
             }
-            c.translate(12,12);c.scale(.76f,.76f);
+            c.translate(17,17);c.scale(.66f,.66f);
         }
-        float radius=kind==DIAL?50:26;
-        shape.reset();shape.addRoundRect(0,0,100,100,radius,radius,Path.Direction.CW);c.clipPath(shape);
-        gradient(colors[0],colors[1],100,85);
-        c.drawRect(0,0,100,100,p);
-        p.setShader(null);p.setStyle(Paint.Style.STROKE);p.setColor(0x27ffffff);p.setStrokeWidth(1.6f);
-        for(int i=0;i<6;i++) c.drawCircle(96,104,26+i*8,p);
-        fill(Color.WHITE);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif-black",Typeface.BOLD));
-        p.setTextSize(letters.length()==3?36:letters.length()==2?45:52);
-        c.drawText(letters,50,48-(p.ascent()+p.descent())/2,p);
-        fill(0xccffffff);c.drawRoundRect(36,78,64,81,1.5f,1.5f,p);
+        if(image==null)return;
+        float radius=kind==DIAL?16:20;
+        shape.reset();shape.addRoundRect(0,0,100,100,radius,radius,Path.Direction.CW);
+        c.clipPath(shape);
+        fill(Color.WHITE);
+        p.setFilterBitmap(true);
+        c.drawBitmap(image,null,new RectF(0,0,100,100),p);
     }
     /** Indian Ocean sunset, a city silhouette and a lateen sail. */
     private void coast(Canvas c){

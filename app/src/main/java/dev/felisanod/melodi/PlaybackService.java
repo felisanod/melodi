@@ -4,8 +4,6 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.drawable.Drawable;
 import android.media.*;
 import android.media.session.*;
 import android.os.*;
@@ -73,7 +71,7 @@ public final class PlaybackService extends Service {
     @Override public void onCreate(){
         super.onCreate();
         store=RadioStore.get(this);
-        artwork=radioArtwork();
+        artwork=store.logos.fallback;
         NotificationChannel channel=new NotificationChannel(CHANNEL,"Radio",NotificationManager.IMPORTANCE_LOW);
         channel.setShowBadge(false);
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
@@ -93,17 +91,6 @@ public final class PlaybackService extends Service {
             @Override public void onSkipToNext(){skip(1);}
             @Override public void onSkipToPrevious(){skip(-1);}
         },main);
-    }
-    private Bitmap radioArtwork(){
-        // Media controls use square artwork without the launcher's outer 18dp mask margin.
-        int size=256,inset=size/4;
-        Bitmap bitmap=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
-        Canvas canvas=new Canvas(bitmap);
-        canvas.drawColor(getColor(R.color.radio_background));
-        Drawable wave=getDrawable(R.drawable.radio_wave);
-        wave.setBounds(-inset,-inset,size+inset,size+inset);
-        wave.draw(canvas);
-        return bitmap;
     }
     void onFocusChange(int change){
         switch(change){
@@ -143,6 +130,11 @@ public final class PlaybackService extends Service {
     }
     private void tune(RadioStation s){
         station=s;
+        artwork=store.logos.load(s,bitmap->{
+            if(station!=s)return;
+            artwork=bitmap;
+            publish();
+        });
         retries=0;
         if(!registered){
             IntentFilter filter=new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
@@ -293,7 +285,7 @@ public final class PlaybackService extends Service {
     }
     void stop(){finishSession(State.IDLE);}
     @Override public void onDestroy(){
-        listener=null;closeEngine();main.removeCallbacksAndMessages(null);
+        listener=null;station=null;closeEngine();main.removeCallbacksAndMessages(null);
         manager.abandonAudioFocusRequest(focus);
         if(registered)unregisterReceiver(unplugged);
         worker.shutdownNow();session.release();

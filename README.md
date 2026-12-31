@@ -1,6 +1,6 @@
 # Melodi Radio
 
-Melodi Radio 2.0.2 is a native Android app for listening to live radio in Tanzania and East Africa. It runs on Android 8.0 and later. Browsing, searching, favorites and listening history work offline. Listening requires internet access and may use mobile data. No account or subscription is required.
+Melodi Radio 2.1 is a native Android app for listening to live radio in Tanzania and East Africa. It runs on Android 8.0 and later. Browsing, searching, favorites and listening history work offline. Listening requires internet access and may use mobile data. No account or subscription is required.
 
 <p>
   <img src="docs/home.png" width="30%" alt="Tanzania station directory">
@@ -19,7 +19,9 @@ Melodi Radio 2.0.2 is a native Android app for listening to live radio in Tanzan
 
 ### Launcher and media controls
 
-Melodi uses an [Android adaptive launcher icon](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive). The gold waveform and dark teal background are separate layers. Android applies the launcher shape. Themed icons use a monochrome layer on supported devices. The media session supplies its own square artwork and a small single-color notification symbol.
+Melodi uses an [Android adaptive launcher icon](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive). The gold waveform and dark teal background are separate layers. Android applies the launcher shape. Themed icons use a monochrome layer on supported devices. The status bar uses a small single-color waveform.
+
+Each station has [bundled artwork with a source link](docs/station-logos.md). The directory, mini player and full player all use that station’s artwork. Android receives the same image through the active media session and notification, including when changing stations from the lock screen. The system controls the exact layout and visibility. The Melodi waveform acts as a placeholder while a logo loads or if an image is unreadable.
 
 ### Notifications and calls
 
@@ -33,7 +35,7 @@ Fungua **Redio**, chagua nchi kisha gusa kituo unachotaka kusikiliza. Gusa **Ain
 
 ## Directory and privacy
 
-[The bundled directory](app/src/main/assets/stations.json) contains 45 stations in Tanzania, 59 across the other eight regional lists and 18 international stations. Station discovery uses public listings from [Radio Browser](https://api.radio-browser.info/), [laut.fm](https://api.laut.fm/) and the OndaCast entries for [Clouds FM](https://www.ondacast.com/station/clouds-fm) and [Radio Free Africa](https://www.ondacast.com/station/radio-free-africa). Station badges and coastal illustrations are drawn locally. No audio is bundled or recorded.
+[The bundled directory](app/src/main/assets/stations.json) contains 45 stations in Tanzania, 59 across the other eight regional lists and 18 international stations. Station discovery uses public listings from [Radio Browser](https://api.radio-browser.info/), [laut.fm](https://api.laut.fm/) and the OndaCast entries for [Clouds FM](https://www.ondacast.com/station/clouds-fm) and [Radio Free Africa](https://www.ondacast.com/station/radio-free-africa). Station images load from the app on a background thread. A small memory cache avoids repeated image decoding. The coastal illustration is drawn locally. No audio is bundled or recorded.
 
 Only tuning in contacts a broadcaster. Eight entries with compatible title feeds also request their current program or track title while playing. The remaining entries show the station and genre. Programming, ads, regional availability and uptime are controlled by each broadcaster. The directory is a snapshot. If a connection fails, Melodi retries twice and then lets you retry or change stations. A listing does not guarantee a working stream.
 
@@ -59,7 +61,7 @@ javac -cp "$JSON_JAR" -d build/checks tests/RadioChecks.java app/src/main/java/d
 java -cp "build/checks:$JSON_JAR" dev.felisanod.melodi.RadioChecks app/src/main/assets/stations.json
 ```
 
-On an unlocked Android test device, run the following commands for a background test. The instrumentation uses isolated preferences and a generated silent WAV. It checks the launcher and player artwork bounds, migration, bilingual search, favorites, the two player views, timer settings, notification volume reduction and recovery, full interruptions and Android media controls. The test substitutes the WAV for the network source and disables metadata requests. It does not test broadcaster audio.
+On an unlocked Android test device, run the following commands for a background test. The instrumentation uses isolated preferences and a generated silent WAV. It decodes every station image and compares the media session and notification artwork against the selected station before and after switching stations. It also checks launcher artwork, migration, bilingual search, favorites, the two player views, timer settings, notification volume reduction and recovery, full interruptions and Android media controls. The test substitutes the WAV for the network source and disables metadata requests. It does not test broadcaster audio.
 
 ```sh
 ./gradlew :app:installDebug :app:installDebugAndroidTest

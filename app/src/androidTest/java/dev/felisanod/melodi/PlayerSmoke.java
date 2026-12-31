@@ -86,6 +86,62 @@ public final class PlayerSmoke extends Instrumentation {
         checkMark("launcher",image);
         image.recycle();
     }
+    private void checkAllLogos(){
+        int count=0;
+        for(String id:store.directory.select("","","")){
+            Bitmap image=store.logos.decode(store.directory.get(id));
+            if(image==store.logos.fallback)throw new AssertionError("Logo decode failed "+id);
+            image.recycle();
+            count++;
+        }
+        report("PASS Android decoded "+count+" station logos");
+    }
+    private void checkStationArt(String id){
+        RadioStation station=store.directory.get(id);
+        Bitmap expected=store.logos.decode(station);
+        if(expected==store.logos.fallback)throw new AssertionError("Missing art "+id);
+        await("Media artwork "+id,()->{
+            MediaMetadata data=controller.getMetadata();
+            return data!=null&&station.name.equals(data.getString(MediaMetadata.METADATA_KEY_TITLE))&&
+                expected.sameAs(data.getBitmap(MediaMetadata.METADATA_KEY_ART));
+        });
+        NotificationManager manager=app.getSystemService(NotificationManager.class);
+        String diagnostic="no radio notification";
+        for(int n=0;n<30;n++){
+            for(android.service.notification.StatusBarNotification row:manager.getActiveNotifications()){
+                Notification note=row.getNotification();
+                CharSequence title=note.extras.getCharSequence(Notification.EXTRA_TITLE);
+                diagnostic="title="+title+" icon="+note.getLargeIcon();
+                if(title==null||!station.name.contentEquals(title)||note.getLargeIcon()==null)continue;
+                Drawable image=note.getLargeIcon().loadDrawable(app);
+                if(!(image instanceof android.graphics.drawable.BitmapDrawable))continue;
+                Bitmap actual=((android.graphics.drawable.BitmapDrawable)image).getBitmap();
+                // The system can resize notification icons to the device's media template.
+                Bitmap reference=Bitmap.createScaledBitmap(expected,actual.getWidth(),actual.getHeight(),true);
+                int diff=0;
+                for(int y=0;y<actual.getHeight();y++)for(int x=0;x<actual.getWidth();x++){
+                    int a=reference.getPixel(x,y),b=actual.getPixel(x,y);
+                    diff+=Math.abs(Color.red(a)-Color.red(b))+Math.abs(Color.green(a)-Color.green(b))
+                        +Math.abs(Color.blue(a)-Color.blue(b));
+                }
+                if(reference!=expected)reference.recycle();
+                double error=diff/(3.0*actual.getWidth()*actual.getHeight());
+                diagnostic+=" error="+error;
+                if(error>2.0)continue;
+                if(preview){
+                    ByteArrayOutputStream data=new ByteArrayOutputStream();
+                    actual.compress(Bitmap.CompressFormat.PNG,100,data);
+                    sendImage(id.substring(6),data);
+                }
+                report("PASS media session and notification artwork "+id+" ("+actual.getWidth()+"px, error="+error+")"+
+                    ", locked="+app.getSystemService(KeyguardManager.class).isKeyguardLocked());
+                expected.recycle();
+                return;
+            }
+            SystemClock.sleep(100);
+        }
+        throw new AssertionError("Notification artwork mismatch "+id+" "+diagnostic);
+    }
     private void silence(File file)throws IOException{
         int size=60*8000*2;
         ByteBuffer data=ByteBuffer.allocate(44+size).order(ByteOrder.LITTLE_ENDIAN);
@@ -118,6 +174,7 @@ public final class PlayerSmoke extends Instrumentation {
             ctx.getSharedPreferences(scratch+"-old",0).edit().putString("songs","[\"radio:pop\",\"yt:old\"]")
                 .putString("history","[\"radio:efm\",\"content://test\"]").commit();
             store=new RadioStore(ctx,scratch,scratch+"-old");
+            checkAllLogos();
             if(store.saved.size()!=1||store.recent.size()!=1)throw new AssertionError("Migration");
             store.sw=false;RadioStore.useTestStore(store);
             app=(MainActivity)startActivitySync(new Intent(ctx,MainActivity.class)
@@ -150,7 +207,7 @@ public final class PlayerSmoke extends Instrumentation {
             await("First playback",()->app.playing("radio:east")&&connections==1&&app.service.position()>150);
             runOnMainSync(()->{controller=app.getMediaController();app.expand();app.service.setTimer(15);});
             await("Full player",()->app.expanded&&app.service.remaining()==15&&store.recent.get(0).equals("radio:east"));
-            checkMark("artwork",controller.getMetadata().getBitmap(MediaMetadata.METADATA_KEY_ART));
+            checkStationArt("radio:east");
             preview("player");
             runOnMainSync(()->{app.service.setTimer(0);app.collapse();});
             preview("mini");
@@ -179,8 +236,10 @@ public final class PlayerSmoke extends Instrumentation {
             await("Resume after full interruption",()->app.playing("radio:east")&&connections==3);
             controls.skipToNext();
             await("Next",()->app.playing("radio:clouds"));
+            checkStationArt("radio:clouds");
             controls.skipToPrevious();
             await("Previous",()->app.playing("radio:east"));
+            checkStationArt("radio:east");
             if(lock&&power.isInteractive())throw new AssertionError("Screen woke during controls");
             report("PASS background pause, reconnect, next and previous");
             int[] pos=new int[2];

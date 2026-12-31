@@ -10,7 +10,8 @@
       "Talk"
     ],
     "url": "https://eatv.radioca.st/stream",
-    "keywords": "FM Bongo Flava Kiswahili"
+    "keywords": "FM Bongo Flava Kiswahili",
+    "logo": "east.webp"
   },
   {
     "id": "radio:clouds",
@@ -22,7 +23,8 @@
       "Talk"
     ],
     "url": "https://eu6.fastcast4u.com/proxy/cloudsfm?mp=/1",
-    "keywords": "88.5 Bongo Flava Kiswahili"
+    "keywords": "88.5 Bongo Flava Kiswahili",
+    "logo": "clouds.png"
   },
   {
     "id": "radio:efm",
@@ -35,7 +37,8 @@
       "Talk"
     ],
     "url": "https://efmradio-atunwadigital.streamguys1.com/efmradio",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "efm.png"
   },
   {
     "id": "radio:taifa",
@@ -47,7 +50,8 @@
       "Talk"
     ],
     "url": "https://a4.asurahosting.com:8210/radio.mp3",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "taifa.png"
   },
   {
     "id": "radio:kisstz",
@@ -58,7 +62,8 @@
       "Music"
     ],
     "url": "https://s3.radio.co/sbe50ddddb/listen",
-    "keywords": "Bongo Flava"
+    "keywords": "Bongo Flava",
+    "logo": "kisstz.webp"
   },
   {
     "id": "radio:one",
@@ -71,7 +76,8 @@
       "Music"
     ],
     "url": "https://radioonetanzania.radioca.st/stream",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "one.png"
   },
   {
     "id": "radio:rfa",
@@ -83,7 +89,8 @@
       "Talk"
     ],
     "url": "https://s3.radio.co/s8df0149e0/listen",
-    "keywords": "RFA Kiswahili"
+    "keywords": "RFA Kiswahili",
+    "logo": "rfa.webp"
   },
   {
     "id": "radio:fumba",
@@ -97,7 +104,8 @@
     ],
     "url": "https://stream.perspektiveausland.app/listen/fumba_town_radio/radio.mp3",
     "metadata": "https://stream.perspektiveausland.app/api/nowplaying/fumba_town_radio",
-    "keywords": "Island"
+    "keywords": "Island",
+    "logo": "fumba.png"
   },
   {
     "id": "radio:capitaltz",
@@ -108,7 +116,8 @@
       "News",
       "Talk"
     ],
-    "url": "https://capitalradio.radioca.st/stream"
+    "url": "https://capitalradio.radioca.st/stream",
+    "logo": "capitaltz.png"
   },
   {
     "id": "radio:kizazi",
@@ -119,7 +128,8 @@
       "Music"
     ],
     "url": "https://a4.asurahosting.com:8430/radio.mp3",
-    "keywords": "Bongo Flava Afrobeats Amapiano"
+    "keywords": "Bongo Flava Afrobeats Amapiano",
+    "logo": "kizazi.jpg"
   },
   {
     "id": "radio:jambo",
@@ -129,7 +139,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://cast3.asurahosting.com/proxy/jambocom/stream"
+    "url": "https://cast3.asurahosting.com/proxy/jambocom/stream",
+    "logo": "jambo.jpg"
   },
   {
     "id": "radio:ebony",
@@ -139,7 +150,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/zedt9fv1w0hvv"
+    "url": "https://stream.zeno.fm/zedt9fv1w0hvv",
+    "logo": "ebony.jpg"
   },
   {
     "id": "radio:mazingira",
@@ -151,7 +163,8 @@
       "News",
       "Talk"
     ],
-    "url": "https://radiotadio.co.tz/mazingira-fm-stream"
+    "url": "https://radiotadio.co.tz/mazingira-fm-stream",
+    "logo": "mazingira.png"
   },
   {
     "id": "radio:kyela",
@@ -161,7 +174,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://edge.mixlr.com/channel/ehipp"
+    "url": "https://edge.mixlr.com/channel/ehipp",
+    "logo": "kyela.jpg"
   },
   {
     "id": "radio:nehestrat",
@@ -171,7 +185,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://eu8.fastcast4u.com/proxy/nehestratfm?mp=/1"
+    "url": "https://eu8.fastcast4u.com/proxy/nehestratfm?mp=/1",
+    "logo": "nehestrat.png"
   },
   {
     "id": "radio:kwizera",
@@ -182,7 +197,8 @@
       "Community",
       "News"
     ],
-    "url": "https://uk4-vn.mixstream.net/:8052/;listen.mp3"
+    "url": "https://uk4-vn.mixstream.net/:8052/;listen.mp3",
+    "logo": "kwizera.png"
   },
   {
     "id": "radio:citytz",
@@ -192,7 +208,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://ins3.radiolize.com/radio/8160/radio.mp3"
+    "url": "https://ins3.radiolize.com/radio/8160/radio.mp3",
+    "logo": "citytz.png"
   },
   {
     "id": "radio:banana",
@@ -202,7 +219,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://bananafm.radioca.st/stream"
+    "url": "https://bananafm.radioca.st/stream",
+    "logo": "banana.jpg"
   },
   {
     "id": "radio:tff",
@@ -213,7 +231,8 @@
       "Sports"
     ],
     "url": "https://edge.mixlr.com/channel/ofrkn",
-    "keywords": "Football Mpira"
+    "keywords": "Football Mpira",
+    "logo": "tff.png"
   },
   {
     "id": "radio:mambo",
@@ -223,7 +242,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://radiohost.ifastekpanel.com/listen/mambo-radio/live"
+    "url": "https://radiohost.ifastekpanel.com/listen/mambo-radio/live",
+    "logo": "mambo.jpg"
   },
   {
     "id": "radio:bcc",
@@ -234,7 +254,8 @@
       "Music"
     ],
     "url": "https://a7.asurahosting.com/listen/bethel_fm/radio.mp3",
-    "keywords": "Jazz"
+    "keywords": "Jazz",
+    "logo": "bcc.png"
   },
   {
     "id": "radio:wapo",
@@ -244,7 +265,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://cast3.my-control-panel.com/proxy/john1236/stream"
+    "url": "https://cast3.my-control-panel.com/proxy/john1236/stream",
+    "logo": "wapo.jpg"
   },
   {
     "id": "radio:tabora",
@@ -254,7 +276,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://cast1.my-control-panel.com/proxy/voicefm/voice"
+    "url": "https://cast1.my-control-panel.com/proxy/voicefm/voice",
+    "logo": "tabora.png"
   },
   {
     "id": "radio:geita",
@@ -264,7 +287,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://a12.asurahosting.com/listen/ukombozi_fm_geita/radio.mp3"
+    "url": "https://a12.asurahosting.com/listen/ukombozi_fm_geita/radio.mp3",
+    "logo": "geita.jpg"
   },
   {
     "id": "radio:nuru",
@@ -274,7 +298,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://radiotadio.co.tz/nuru-fm-stream"
+    "url": "https://radiotadio.co.tz/nuru-fm-stream",
+    "logo": "nuru.jpg"
   },
   {
     "id": "radio:voria",
@@ -287,7 +312,8 @@
       "Faith"
     ],
     "url": "https://radio.bravecode.net/listen/voriafm/radio.mp3",
-    "keywords": "Gospel"
+    "keywords": "Gospel",
+    "logo": "voria.png"
   },
   {
     "id": "radio:umoja",
@@ -297,7 +323,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/gifgb1bkcysvv"
+    "url": "https://stream.zeno.fm/gifgb1bkcysvv",
+    "logo": "umoja.jpg"
   },
   {
     "id": "radio:uhai",
@@ -307,7 +334,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://s2.citrus3.com:8050/stream"
+    "url": "https://s2.citrus3.com:8050/stream",
+    "logo": "uhai.png"
   },
   {
     "id": "radio:mwalukasa",
@@ -317,7 +345,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/3gtan29ag0hvv"
+    "url": "https://stream.zeno.fm/3gtan29ag0hvv",
+    "logo": "mwalukasa.png"
   },
   {
     "id": "radio:dige",
@@ -327,7 +356,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://a9.asurahosting.com:7860/radio.mp3"
+    "url": "https://a9.asurahosting.com:7860/radio.mp3",
+    "logo": "dige.jpg"
   },
   {
     "id": "radio:brand",
@@ -337,7 +367,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://eu8.fastcast4u.com/proxy/brandfmradio/stream"
+    "url": "https://eu8.fastcast4u.com/proxy/brandfmradio/stream",
+    "logo": "brand.png"
   },
   {
     "id": "radio:babayao",
@@ -347,7 +378,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/ztjilv871a2uv"
+    "url": "https://stream.zeno.fm/ztjilv871a2uv",
+    "logo": "babayao.png"
   },
   {
     "id": "radio:gospeltz",
@@ -359,7 +391,8 @@
       "Music"
     ],
     "url": "https://stream.zeno.fm/o17ib5o4t51vv",
-    "keywords": "Gospel"
+    "keywords": "Gospel",
+    "logo": "gospeltz.png"
   },
   {
     "id": "radio:morning",
@@ -369,7 +402,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://stream.zeno.fm/4aq1th23pvduv"
+    "url": "https://stream.zeno.fm/4aq1th23pvduv",
+    "logo": "morning.png"
   },
   {
     "id": "radio:charisma",
@@ -379,7 +413,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/izjrq7cssrtuv"
+    "url": "https://stream.zeno.fm/izjrq7cssrtuv",
+    "logo": "charisma.jpg"
   },
   {
     "id": "radio:mariatz",
@@ -389,7 +424,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://dreamsiteradiocp2.com/proxy/rmtanzania2?mp=%2Fstream%3Fver%3D679444"
+    "url": "https://dreamsiteradiocp2.com/proxy/rmtanzania2?mp=%2Fstream%3Fver%3D679444",
+    "logo": "mariatz.png"
   },
   {
     "id": "radio:kulola",
@@ -399,7 +435,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/gguuwi06bcntv"
+    "url": "https://stream.zeno.fm/gguuwi06bcntv",
+    "logo": "kulola.png"
   },
   {
     "id": "radio:mbingu",
@@ -409,7 +446,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://stream.zeno.fm/sx1rtiepnwitv"
+    "url": "https://stream.zeno.fm/sx1rtiepnwitv",
+    "logo": "mbingu.webp"
   },
   {
     "id": "radio:habari",
@@ -419,7 +457,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://uk4-vn.mixstream.net/8084/listen.mp3"
+    "url": "https://uk4-vn.mixstream.net/8084/listen.mp3",
+    "logo": "habari.jpg"
   },
   {
     "id": "radio:idea",
@@ -429,7 +468,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://cast1.my-control-panel.com/proxy/ideafm/idea"
+    "url": "https://cast1.my-control-panel.com/proxy/ideafm/idea",
+    "logo": "idea.jpg"
   },
   {
     "id": "radio:street",
@@ -439,7 +479,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://listen.openstream.co/5234/audio"
+    "url": "https://listen.openstream.co/5234/audio",
+    "logo": "street.jpg"
   },
   {
     "id": "radio:kgt",
@@ -449,7 +490,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/p46rpn6cyy8uv"
+    "url": "https://stream.zeno.fm/p46rpn6cyy8uv",
+    "logo": "kgt.jpg"
   },
   {
     "id": "radio:80s",
@@ -460,7 +502,8 @@
       "Music"
     ],
     "url": "https://s28.myradiostream.com/29338/listen.mp3",
-    "keywords": "Oldies"
+    "keywords": "Oldies",
+    "logo": "80s.jpg"
   },
   {
     "id": "radio:tamu",
@@ -470,7 +513,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/dcomssbgoumtv"
+    "url": "https://stream.zeno.fm/dcomssbgoumtv",
+    "logo": "tamu.png"
   },
   {
     "id": "radio:moro",
@@ -480,7 +524,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/15vv25cpg5zuv"
+    "url": "https://stream.zeno.fm/15vv25cpg5zuv",
+    "logo": "moro.jpg"
   },
   {
     "id": "radio:citizen",
@@ -493,7 +538,8 @@
       "Music"
     ],
     "url": "https://radiocitizen-atunwadigital.streamguys1.com/radiocitizen/playlist.m3u8",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "citizen.png"
   },
   {
     "id": "radio:jamboke",
@@ -506,7 +552,8 @@
       "News"
     ],
     "url": "https://radiojambo-atunwadigital.streamguys1.com/radiojambo",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "jamboke.png"
   },
   {
     "id": "radio:kisske",
@@ -517,7 +564,8 @@
       "Music"
     ],
     "url": "https://atunwadigital.streamguys1.com/kiss100fm",
-    "keywords": "Hip-hop R&B"
+    "keywords": "Hip-hop R&B",
+    "logo": "kisske.png"
   },
   {
     "id": "radio:maisha",
@@ -529,7 +577,8 @@
       "Talk"
     ],
     "url": "https://radiomaisha-atunwadigital.streamguys1.com/radiomaisha",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "maisha.png"
   },
   {
     "id": "radio:classic",
@@ -540,7 +589,8 @@
       "Music",
       "Talk"
     ],
-    "url": "https://classic105-atunwadigital.streamguys1.com/classic105"
+    "url": "https://classic105-atunwadigital.streamguys1.com/classic105",
+    "logo": "classic.png"
   },
   {
     "id": "radio:capitalke",
@@ -551,7 +601,8 @@
       "Music",
       "News"
     ],
-    "url": "https://capitalfm-atunwadigital.streamguys1.com/capitalfm"
+    "url": "https://capitalfm-atunwadigital.streamguys1.com/capitalfm",
+    "logo": "capitalke.jpg"
   },
   {
     "id": "radio:kameme",
@@ -563,7 +614,8 @@
       "Music"
     ],
     "url": "https://kamemefm-atunwadigital.streamguys1.com/kamemefm",
-    "keywords": "Kikuyu"
+    "keywords": "Kikuyu",
+    "logo": "kameme.webp"
   },
   {
     "id": "radio:radio47",
@@ -575,7 +627,8 @@
       "News"
     ],
     "url": "https://streaming.shoutcast.com/radio-47",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "radio47.png"
   },
   {
     "id": "radio:homeboyz",
@@ -586,7 +639,8 @@
       "Music"
     ],
     "url": "https://homeboyzradio-atunwadigital.streamguys1.com/homeboyzradio",
-    "keywords": "Hip-hop"
+    "keywords": "Hip-hop",
+    "logo": "homeboyz.png"
   },
   {
     "id": "radio:milele",
@@ -598,7 +652,8 @@
       "Talk"
     ],
     "url": "https://milelefm-atunwadigital.streamguys1.com/milelefm",
-    "keywords": "Kiswahili"
+    "keywords": "Kiswahili",
+    "logo": "milele.png"
   },
   {
     "id": "radio:hot96",
@@ -608,7 +663,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://hot96-atunwadigital.streamguys1.com/hot96"
+    "url": "https://hot96-atunwadigital.streamguys1.com/hot96",
+    "logo": "hot96.png"
   },
   {
     "id": "radio:egesa",
@@ -618,7 +674,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://egesafm-atunwadigital.streamguys1.com/egesafm"
+    "url": "https://egesafm-atunwadigital.streamguys1.com/egesafm",
+    "logo": "egesa.png"
   },
   {
     "id": "radio:inooro",
@@ -629,7 +686,8 @@
       "Variety"
     ],
     "url": "https://inoorofm-atunwadigital.streamguys1.com/inoorofm/playlist.m3u8",
-    "keywords": "Kikuyu"
+    "keywords": "Kikuyu",
+    "logo": "inooro.png"
   },
   {
     "id": "radio:ramogi",
@@ -640,7 +698,8 @@
       "Variety"
     ],
     "url": "https://ramogifm-atunwadigital.streamguys1.com/ramogifm/playlist.m3u8",
-    "keywords": "Luo"
+    "keywords": "Luo",
+    "logo": "ramogi.png"
   },
   {
     "id": "radio:chamgei",
@@ -650,7 +709,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://chamgeifm-atunwadigital.streamguys1.com/chamgeifm"
+    "url": "https://chamgeifm-atunwadigital.streamguys1.com/chamgeifm",
+    "logo": "chamgei.png"
   },
   {
     "id": "radio:swahilipot",
@@ -660,7 +720,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://swahilipotfm.out.airtime.pro/swahilipotfm_a"
+    "url": "https://swahilipotfm.out.airtime.pro/swahilipotfm_a",
+    "logo": "swahilipot.webp"
   },
   {
     "id": "radio:hitske",
@@ -670,7 +731,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://stream.zeno.fm/xfdc36hmyk8uv"
+    "url": "https://stream.zeno.fm/xfdc36hmyk8uv",
+    "logo": "hitske.png"
   },
   {
     "id": "radio:eastke",
@@ -680,7 +742,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://eastfm-atunwadigital.streamguys1.com/eastfm"
+    "url": "https://eastfm-atunwadigital.streamguys1.com/eastfm",
+    "logo": "eastke.png"
   },
   {
     "id": "radio:mulembe",
@@ -690,7 +753,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://mulembefm-atunwadigital.streamguys1.com/mulembefm"
+    "url": "https://mulembefm-atunwadigital.streamguys1.com/mulembefm",
+    "logo": "mulembe.png"
   },
   {
     "id": "radio:biblia",
@@ -700,7 +764,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://bhbradio-atunwadigital.streamguys1.com/bhbradio"
+    "url": "https://bhbradio-atunwadigital.streamguys1.com/bhbradio",
+    "logo": "biblia.jpg"
   },
   {
     "id": "radio:galaxy",
@@ -711,7 +776,8 @@
       "Music"
     ],
     "url": "https://stream.zeno.fm/ahtmyttw5mftv",
-    "keywords": "Afrobeats Hip-hop"
+    "keywords": "Afrobeats Hip-hop",
+    "logo": "galaxy.png"
   },
   {
     "id": "radio:simba",
@@ -723,7 +789,8 @@
       "Talk"
     ],
     "url": "https://radiosimba-atunwadigital.streamguys1.com/radiosimba",
-    "keywords": "Luganda"
+    "keywords": "Luganda",
+    "logo": "simba.jpg"
   },
   {
     "id": "radio:capitalug",
@@ -733,7 +800,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://capitalfm.cloudrad.io/stream"
+    "url": "https://capitalfm.cloudrad.io/stream",
+    "logo": "capitalug.png"
   },
   {
     "id": "radio:bukedde",
@@ -745,7 +813,8 @@
       "Talk"
     ],
     "url": "https://stream.hydeinnovations.com:2020/stream/bukeddefm/stream",
-    "keywords": "Luganda"
+    "keywords": "Luganda",
+    "logo": "bukedde.png"
   },
   {
     "id": "radio:nrg",
@@ -755,7 +824,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://dc4.serverse.com/proxy/nrgugstream/stream"
+    "url": "https://dc4.serverse.com/proxy/nrgugstream/stream",
+    "logo": "nrg.png"
   },
   {
     "id": "radio:crooze",
@@ -765,7 +835,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://stream-159.zeno.fm/vyxwdk08apxtv"
+    "url": "https://stream-159.zeno.fm/vyxwdk08apxtv",
+    "logo": "crooze.png"
   },
   {
     "id": "radio:ugdjs",
@@ -776,7 +847,8 @@
       "Music"
     ],
     "url": "https://stream.zeno.fm/muzrp86994zuv",
-    "keywords": "Rumba Hip-hop"
+    "keywords": "Rumba Hip-hop",
+    "logo": "ugdjs.webp"
   },
   {
     "id": "radio:baba",
@@ -786,7 +858,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/ns28rp24dkhvv"
+    "url": "https://stream.zeno.fm/ns28rp24dkhvv",
+    "logo": "baba.jpg"
   },
   {
     "id": "radio:buddu",
@@ -796,7 +869,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://dc4.serverse.com/proxy/ccmxrgub/stream"
+    "url": "https://dc4.serverse.com/proxy/ccmxrgub/stream",
+    "logo": "buddu.jpg"
   },
   {
     "id": "radio:busoga",
@@ -806,7 +880,8 @@
     "genres": [
       "News"
     ],
-    "url": "https://stream.zeno.fm/xna2aad7gc9uv"
+    "url": "https://stream.zeno.fm/xna2aad7gc9uv",
+    "logo": "busoga.png"
   },
   {
     "id": "radio:pacis",
@@ -816,7 +891,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://radiopacisuganda.radioca.st/stream"
+    "url": "https://radiopacisuganda.radioca.st/stream",
+    "logo": "pacis.jpg"
   },
   {
     "id": "radio:unity",
@@ -826,7 +902,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://stream.zeno.fm/1g8bb8ueuuhvv"
+    "url": "https://stream.zeno.fm/1g8bb8ueuuhvv",
+    "logo": "unity.jpg"
   },
   {
     "id": "radio:kdr",
@@ -836,7 +913,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://radiocomnetu.org/kdrfm-stream"
+    "url": "https://radiocomnetu.org/kdrfm-stream",
+    "logo": "kdr.png"
   },
   {
     "id": "radio:radiocity",
@@ -846,7 +924,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://cast1.asurahosting.com/proxy/richar16/stream"
+    "url": "https://cast1.asurahosting.com/proxy/richar16/stream",
+    "logo": "radiocity.png"
   },
   {
     "id": "radio:smart",
@@ -856,7 +935,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://smart.radioca.st/stream"
+    "url": "https://smart.radioca.st/stream",
+    "logo": "smart.png"
   },
   {
     "id": "radio:rwanda",
@@ -867,7 +947,8 @@
       "News",
       "Talk"
     ],
-    "url": "https://listen.rba.co.rw:8008/rwanda/"
+    "url": "https://listen.rba.co.rw:8008/rwanda/",
+    "logo": "rwanda.png"
   },
   {
     "id": "radio:kissrw",
@@ -877,7 +958,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://kissfm-atunwadigital.streamguys1.com/kissfm"
+    "url": "https://kissfm-atunwadigital.streamguys1.com/kissfm",
+    "logo": "kissrw.jpg"
   },
   {
     "id": "radio:radio10",
@@ -887,7 +969,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://radio10rwanda-atunwadigital.streamguys1.com/Radio10Rwanda"
+    "url": "https://radio10rwanda-atunwadigital.streamguys1.com/Radio10Rwanda",
+    "logo": "radio10.png"
   },
   {
     "id": "radio:energyrw",
@@ -897,7 +980,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://eu7.fastcast4u.com/proxy/energy?mp=%2F1"
+    "url": "https://eu7.fastcast4u.com/proxy/energy?mp=%2F1",
+    "logo": "energyrw.png"
   },
   {
     "id": "radio:kc",
@@ -907,7 +991,8 @@
     "genres": [
       "News"
     ],
-    "url": "https://a1.asurahosting.com/listen/kc_radio/radio.mp3"
+    "url": "https://a1.asurahosting.com/listen/kc_radio/radio.mp3",
+    "logo": "kc.png"
   },
   {
     "id": "radio:radioo",
@@ -917,7 +1002,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/wek79fxvy7zuv"
+    "url": "https://stream.zeno.fm/wek79fxvy7zuv",
+    "logo": "radioo.png"
   },
   {
     "id": "radio:sda",
@@ -927,7 +1013,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://stream.zeno.fm/tx5ktvnp4ehvv"
+    "url": "https://stream.zeno.fm/tx5ktvnp4ehvv",
+    "logo": "sda.jpg"
   },
   {
     "id": "radio:iteka",
@@ -937,7 +1024,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/nsmhaykzqf9uv"
+    "url": "https://stream.zeno.fm/nsmhaykzqf9uv",
+    "logo": "iteka.jpg"
   },
   {
     "id": "radio:peace",
@@ -947,7 +1035,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://stream.zeno.fm/s0244utefg8uv"
+    "url": "https://stream.zeno.fm/s0244utefg8uv",
+    "logo": "peace.jpg"
   },
   {
     "id": "radio:mariabi",
@@ -957,7 +1046,8 @@
     "genres": [
       "Faith"
     ],
-    "url": "https://dreamsiteradiocp2.com/proxy/rmburundi2?mp=%2Fstream"
+    "url": "https://dreamsiteradiocp2.com/proxy/rmburundi2?mp=%2Fstream",
+    "logo": "mariabi.png"
   },
   {
     "id": "radio:southsudan",
@@ -967,7 +1057,8 @@
     "genres": [
       "News"
     ],
-    "url": "https://stream2.svrdedicado.org/8056/stream"
+    "url": "https://stream2.svrdedicado.org/8056/stream",
+    "logo": "southsudan.png"
   },
   {
     "id": "radio:darwiish",
@@ -978,7 +1069,8 @@
       "News",
       "Talk"
     ],
-    "url": "https://servidor36-5.brlogic.com:7128/live"
+    "url": "https://servidor36-5.brlogic.com:7128/live",
+    "logo": "darwiish.png"
   },
   {
     "id": "radio:congo",
@@ -988,7 +1080,8 @@
     "genres": [
       "News"
     ],
-    "url": "https://topcongofm2.ice.infomaniak.ch/topcongofm2-64.mp3"
+    "url": "https://topcongofm2.ice.infomaniak.ch/topcongofm2-64.mp3",
+    "logo": "congo.png"
   },
   {
     "id": "radio:okapi",
@@ -999,7 +1092,8 @@
       "News",
       "Talk"
     ],
-    "url": "https://servidor30-5.brlogic.com:7090/live"
+    "url": "https://servidor30-5.brlogic.com:7090/live",
+    "logo": "okapi.png"
   },
   {
     "id": "radio:mixcd",
@@ -1010,7 +1104,8 @@
       "Music"
     ],
     "url": "https://stream.zeno.fm/qe5g83upga0uv",
-    "keywords": "Soukous"
+    "keywords": "Soukous",
+    "logo": "mixcd.webp"
   },
   {
     "id": "radio:unigom",
@@ -1020,7 +1115,8 @@
     "genres": [
       "Community"
     ],
-    "url": "https://stream-179.surfernetwork.com/fggeivo12mruv"
+    "url": "https://stream-179.surfernetwork.com/fggeivo12mruv",
+    "logo": "unigom.jpg"
   },
   {
     "id": "radio:ndule",
@@ -1031,7 +1127,8 @@
       "Music"
     ],
     "url": "https://manager11.streamradio.fr:3125/radio",
-    "keywords": "Afrobeats"
+    "keywords": "Afrobeats",
+    "logo": "ndule.png"
   },
   {
     "id": "radio:sheger",
@@ -1041,7 +1138,8 @@
     "genres": [
       "Talk"
     ],
-    "url": "https://stream.zeno.fm/y91n1vtbaw5tv"
+    "url": "https://stream.zeno.fm/y91n1vtbaw5tv",
+    "logo": "sheger.webp"
   },
   {
     "id": "radio:ethio",
@@ -1051,7 +1149,8 @@
     "genres": [
       "News"
     ],
-    "url": "https://stream.zeno.fm/72y045deqeruv"
+    "url": "https://stream.zeno.fm/72y045deqeruv",
+    "logo": "ethio.png"
   },
   {
     "id": "radio:arada",
@@ -1061,7 +1160,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/6immfxu3d5lvv"
+    "url": "https://stream.zeno.fm/6immfxu3d5lvv",
+    "logo": "arada.jpg"
   },
   {
     "id": "radio:tirita",
@@ -1071,7 +1171,9 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/x751reg18zhvv"
+    "url": "https://stream.zeno.fm/x751reg18zhvv",
+    "darkLogo": true,
+    "logo": "tirita.png"
   },
   {
     "id": "radio:addis",
@@ -1081,7 +1183,8 @@
     "genres": [
       "Variety"
     ],
-    "url": "https://stream.zeno.fm/rb6wbrap7yzuv"
+    "url": "https://stream.zeno.fm/rb6wbrap7yzuv",
+    "logo": "addis.png"
   },
   {
     "id": "radio:tizta",
@@ -1091,7 +1194,8 @@
     "genres": [
       "Music"
     ],
-    "url": "https://stream.zeno.fm/55nlq5yzqlftv"
+    "url": "https://stream.zeno.fm/55nlq5yzqlftv",
+    "logo": "tizta.jpg"
   },
   {
     "id": "radio:amharic",
@@ -1102,7 +1206,8 @@
       "Sports"
     ],
     "url": "https://stream.zeno.fm/bqtruhn4q98uv",
-    "keywords": "Football"
+    "keywords": "Football",
+    "logo": "amharic.webp"
   },
   {
     "id": "radio:rising",
@@ -1114,7 +1219,8 @@
     ],
     "url": "https://radio.nitro-server.uk/listen/frobeatsisingadio/radio.mp3",
     "metadata": "https://radio.nitro-server.uk/api/nowplaying/frobeatsisingadio",
-    "keywords": "Afrobeats Afropop & Amapiano"
+    "keywords": "Afrobeats Afropop & Amapiano",
+    "logo": "rising.jpg"
   },
   {
     "id": "radio:hit-radio",
@@ -1126,7 +1232,8 @@
     ],
     "url": "https://hit-radio.stream.laut.fm/hit-radio",
     "metadata": "https://api.laut.fm/station/hit-radio/current_song",
-    "keywords": "Hits Pop & chart hits"
+    "keywords": "Hits Pop & chart hits",
+    "logo": "hit-radio.png"
   },
   {
     "id": "radio:pop",
@@ -1138,7 +1245,8 @@
     ],
     "url": "https://pop.stream.laut.fm/pop",
     "metadata": "https://api.laut.fm/station/pop/current_song",
-    "keywords": "Hits International pop"
+    "keywords": "Hits International pop",
+    "logo": "pop.png"
   },
   {
     "id": "radio:africahit",
@@ -1149,7 +1257,8 @@
       "Music"
     ],
     "url": "https://streaming.radio.co/s9d16ca848/listen",
-    "keywords": "Afrobeats Afrobeats & African hits"
+    "keywords": "Afrobeats Afrobeats & African hits",
+    "logo": "africahit.png"
   },
   {
     "id": "radio:power",
@@ -1160,7 +1269,8 @@
       "Music"
     ],
     "url": "https://live.powerhitz.com/1power",
-    "keywords": "Hip-hop Hip-hop & R&B"
+    "keywords": "Hip-hop Hip-hop & R&B",
+    "logo": "power.png"
   },
   {
     "id": "radio:piano",
@@ -1171,7 +1281,8 @@
       "Music"
     ],
     "url": "https://stream.zeno.fm/xs6zeac1ts8uv",
-    "keywords": "Amapiano South Africa"
+    "keywords": "Amapiano South Africa",
+    "logo": "piano.webp"
   },
   {
     "id": "radio:charts",
@@ -1183,7 +1294,8 @@
     ],
     "url": "https://charts.stream.laut.fm/charts",
     "metadata": "https://api.laut.fm/station/charts/current_song",
-    "keywords": "Hits Chart hits"
+    "keywords": "Hits Chart hits",
+    "logo": "charts.png"
   },
   {
     "id": "radio:softlife",
@@ -1194,7 +1306,8 @@
       "Music"
     ],
     "url": "https://a10.asurahosting.com:7540/radio.mp3",
-    "keywords": "Afrobeats Afro R&B & love songs"
+    "keywords": "Afrobeats Afro R&B & love songs",
+    "logo": "softlife.jpg"
   },
   {
     "id": "radio:southside",
@@ -1206,7 +1319,8 @@
     ],
     "url": "https://radio.southsidestereo.co.za/listen/southsidestereo/radio.mp3",
     "metadata": "https://radio.southsidestereo.co.za/api/nowplaying/southsidestereo",
-    "keywords": "Amapiano Hip-hop & Amapiano"
+    "keywords": "Amapiano Hip-hop & Amapiano",
+    "logo": "southside.png"
   },
   {
     "id": "radio:bigfm",
@@ -1217,7 +1331,8 @@
       "Music"
     ],
     "url": "https://stream.bigfm.de/dancehall/mp3-128/radio-browser",
-    "keywords": "Afrobeats Afrobeats & dancehall"
+    "keywords": "Afrobeats Afrobeats & dancehall",
+    "logo": "bigfm.webp"
   },
   {
     "id": "radio:top40",
@@ -1229,7 +1344,8 @@
     ],
     "url": "https://top40.stream.laut.fm/top40",
     "metadata": "https://api.laut.fm/station/top40/current_song",
-    "keywords": "Hits Top 40 & throwbacks"
+    "keywords": "Hits Top 40 & throwbacks",
+    "logo": "top40.jpg"
   },
   {
     "id": "radio:bantz",
@@ -1240,7 +1356,8 @@
       "Music"
     ],
     "url": "https://radio.bantz.tv/live.mp3",
-    "keywords": "Afrobeats Lagos · Afrobeats & hip-hop"
+    "keywords": "Afrobeats Lagos · Afrobeats & hip-hop",
+    "logo": "bantz.png"
   },
   {
     "id": "radio:1live",
@@ -1251,7 +1368,8 @@
       "Music"
     ],
     "url": "https://wdr-1live-hiphoprnb.icecast.wdr.de/wdr/1live/hiphoprnb/mp3/128/stream.mp3",
-    "keywords": "Hip-hop R&B & hip-hop"
+    "keywords": "Hip-hop R&B & hip-hop",
+    "logo": "1live.jpg"
   },
   {
     "id": "radio:afri",
@@ -1262,7 +1380,8 @@
       "Music"
     ],
     "url": "https://live.afrionde.fr/afrionde8",
-    "keywords": "Afrobeats Afropop & Amapiano"
+    "keywords": "Afrobeats Afropop & Amapiano",
+    "logo": "afri.jpg"
   },
   {
     "id": "radio:city",
@@ -1273,7 +1392,8 @@
       "Music"
     ],
     "url": "https://play.global.audio/cityrabhi.aac",
-    "keywords": "Hip-hop Hip-hop & R&B"
+    "keywords": "Hip-hop Hip-hop & R&B",
+    "logo": "city.png"
   },
   {
     "id": "radio:hits1",
@@ -1284,7 +1404,8 @@
       "Music"
     ],
     "url": "https://radio7.pro-fhi.net/radio/9006/hits1hd",
-    "keywords": "Hits Pop & dance"
+    "keywords": "Hits Pop & dance",
+    "logo": "hits1.webp"
   },
   {
     "id": "radio:hits",
@@ -1296,7 +1417,8 @@
     ],
     "url": "https://hits.stream.laut.fm/hits",
     "metadata": "https://api.laut.fm/station/hits/current_song",
-    "keywords": "Hits Pop, dance & rock"
+    "keywords": "Hits Pop, dance & rock",
+    "logo": "hits.jpg"
   },
   {
     "id": "radio:drums",
@@ -1307,6 +1429,7 @@
       "Music"
     ],
     "url": "https://uksoutha.streaming.broadcast.radio/drums-radio",
-    "keywords": "Amapiano Afro house & dance"
+    "keywords": "Amapiano Afro house & dance",
+    "logo": "drums.png"
   }
 ]

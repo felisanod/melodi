@@ -34,6 +34,8 @@ public final class RadioChecks {
         int metadata=0;
         for(String id:all){
             RadioStation s=d.get(id);
+            File image=new File(new File(args[0]).getParentFile(),"logos/"+s.logo);
+            check(image.isFile()&&image.length()>0,"Missing artwork for "+id);
             check(!s.description(true).isEmpty()&&!s.description(false).isEmpty(),"Station subtitle");
             check(s.stream.startsWith("https://")&&!s.stream.contains("zt="),"Persistent HTTPS");
             if(!s.metadata.isEmpty()){

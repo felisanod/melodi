@@ -173,6 +173,10 @@ final class StationBrowser {
         LinearLayout listen=a.box(false);a.round(listen,GOLD,24);a.pad(listen,14,0);
         listen.addView(a.art(PLAY,BG,16));a.gap(listen,7);
         featureButton=a.text("",14,BG,true);listen.addView(featureButton);copy.addView(listen,-2,dp(39));
+        RadioArt mark=a.art(BADGE,0,66);mark.station(s);
+        FrameLayout.LayoutParams logoParams=new FrameLayout.LayoutParams(dp(66),dp(66),Gravity.TOP|Gravity.END);
+        logoParams.setMargins(0,dp(49),dp(53),0);
+        mark.setElevation(dp(3));scene.addView(mark,logoParams);
         featureHeart=favorite(s);
         FrameLayout.LayoutParams heartParams=new FrameLayout.LayoutParams(dp(42),dp(42),Gravity.TOP|Gravity.END);
         heartParams.setMargins(0,dp(12),dp(12),0);
@@ -213,8 +217,7 @@ final class StationBrowser {
         }
         void bind(RadioStation s){
             boolean active=a.playing(s.id);
-            icon.station(s);icon.icon(active?EQUALIZER:BADGE,MINT);a.pad(icon,active?11:0,active?11:0);
-            if(active)a.round(icon,SURFACE,13);else icon.setBackground(null);
+            icon.station(s);
             title.setText(s.name);title.setTextColor(active?MINT:TEXT);
             String description=s.description(store.sw);
             if((a.tab!=HOME||a.region.equals("EA"))&&!s.city.isEmpty())

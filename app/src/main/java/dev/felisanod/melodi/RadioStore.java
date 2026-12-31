@@ -8,6 +8,7 @@ import org.json.JSONArray;
 final class RadioStore {
     private static RadioStore instance;
     final Directory directory;
+    final StationLogos logos;
     final SharedPreferences prefs;
     final ArrayList<String> saved,recent;
     List<String> queue;
@@ -21,6 +22,7 @@ final class RadioStore {
     RadioStore(Context context,String name,String legacy){
         try{directory=new Directory(context.getAssets().open("stations.json"));}
         catch(Exception e){throw new IllegalStateException("Station directory missing or damaged",e);}
+        logos=new StationLogos(context);
         prefs=context.getSharedPreferences(name,Context.MODE_PRIVATE);
         if(!prefs.contains("migrated")){
             SharedPreferences prior=context.getSharedPreferences(legacy,Context.MODE_PRIVATE);
