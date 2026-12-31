@@ -19,7 +19,7 @@ final class Streams {
             try {
                 c.setInstanceFollowRedirects(false);
                 c.setConnectTimeout(12000); c.setReadTimeout(20000);
-                c.setRequestProperty("User-Agent","Melodi/2.0.1 (https://github.com/felisanod/melodi)");
+                c.setRequestProperty("User-Agent","Melodi/2.0.2 (https://github.com/felisanod/melodi)");
                 int code=c.getResponseCode();
                 if(code>=300&&code<400&&c.getHeaderField("Location")!=null){
                     target=checked(new URL(target,c.getHeaderField("Location")).toString());

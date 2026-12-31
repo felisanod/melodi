@@ -1,6 +1,6 @@
 # Melodi Radio
 
-Melodi Radio 2.0.1 is a native Android app for listening to live radio in Tanzania and East Africa. It runs on Android 8.0 and later. Browsing, searching, favorites and listening history work offline. Listening requires internet access and may use mobile data. No account or subscription is required.
+Melodi Radio 2.0.2 is a native Android app for listening to live radio in Tanzania and East Africa. It runs on Android 8.0 and later. Browsing, searching, favorites and listening history work offline. Listening requires internet access and may use mobile data. No account or subscription is required.
 
 <p>
   <img src="docs/home.png" width="30%" alt="Tanzania station directory">
@@ -16,6 +16,10 @@ Melodi Radio 2.0.1 is a native Android app for listening to live radio in Tanzan
 4. Tap the moon for a sleep timer of 15 to 120 minutes. **Stop** ends the session immediately. Headphone disconnection pauses playback.
 5. Tap a heart to add a station to **Saved**. The **Recent** tab lists up to 40 stations you have played. Clearing it leaves favorites intact.
 6. Tap **SW** for Kiswahili or **EN** for English. Search covers the full directory. Try `Mwanza`, `Zanzibar`, `Bongo Flava`, `habari` or `michezo`.
+
+### Launcher and media controls
+
+Melodi uses an [Android adaptive launcher icon](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive). The gold waveform and dark teal background are separate layers. Android applies the launcher shape. Themed icons use a monochrome layer on supported devices. The media session supplies its own square artwork and a small single-color notification symbol.
 
 ### Notifications and calls
 
@@ -55,7 +59,7 @@ javac -cp "$JSON_JAR" -d build/checks tests/RadioChecks.java app/src/main/java/d
 java -cp "build/checks:$JSON_JAR" dev.felisanod.melodi.RadioChecks app/src/main/assets/stations.json
 ```
 
-On an unlocked Android test device, run the following commands for a background test. The instrumentation uses isolated preferences and a generated silent WAV. It checks migration, bilingual search, favorites, the two player views, timer settings, notification volume reduction and recovery, full interruptions and Android media controls. The test substitutes the WAV for the network source and disables metadata requests. It does not test broadcaster audio.
+On an unlocked Android test device, run the following commands for a background test. The instrumentation uses isolated preferences and a generated silent WAV. It checks the launcher and player artwork bounds, migration, bilingual search, favorites, the two player views, timer settings, notification volume reduction and recovery, full interruptions and Android media controls. The test substitutes the WAV for the network source and disables metadata requests. It does not test broadcaster audio.
 
 ```sh
 ./gradlew :app:installDebug :app:installDebugAndroidTest

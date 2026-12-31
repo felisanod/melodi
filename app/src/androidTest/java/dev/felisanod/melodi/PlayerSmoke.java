@@ -3,7 +3,10 @@ package dev.felisanod.melodi;
 import android.app.*;
 import android.content.*;
 import android.graphics.*;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.Drawable;
 import android.media.AudioManager;
+import android.media.MediaMetadata;
 import android.media.session.*;
 import android.os.*;
 import android.util.Base64;
@@ -50,8 +53,38 @@ public final class PlayerSmoke extends Instrumentation {
             image.compress(Bitmap.CompressFormat.PNG,100,data);
             image.recycle();
         });
+        sendImage(screen,data);
+    }
+    private void sendImage(String screen,ByteArrayOutputStream data){
         String png=Base64.encodeToString(data.toByteArray(),Base64.NO_WRAP);
         for(int i=0;i<png.length();i+=16000)report("PNG "+screen+" "+png.substring(i,Math.min(i+16000,png.length())));
+    }
+    private void checkMark(String name,Bitmap image){
+        if(image==null)throw new AssertionError(name+" is missing");
+        int w=image.getWidth(),h=image.getHeight();
+        Rect mark=new Rect();
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            int color=image.getPixel(x,y);
+            if(Color.alpha(color)>200&&Color.red(color)>215&&Color.green(color)>150&&Color.blue(color)<150)
+                mark.union(x,y,x+1,y+1);
+        }
+        if(mark.width()<w*.75||mark.height()<h*.75||Math.abs(mark.centerX()-w/2)>w*.03||
+            Math.abs(mark.centerY()-h/2)>h*.03)throw new AssertionError("Unexpected "+name+" bounds "+mark);
+        report("PASS "+name+" centered, waveform "+mark.width()+"x"+mark.height()+" in "+w+"x"+h);
+        if(preview){
+            ByteArrayOutputStream data=new ByteArrayOutputStream();
+            image.compress(Bitmap.CompressFormat.PNG,100,data);
+            sendImage(name,data);
+        }
+    }
+    private void checkLauncher(Context ctx){
+        Drawable icon=ctx.getDrawable(ctx.getApplicationInfo().icon);
+        if(!(icon instanceof AdaptiveIconDrawable))throw new AssertionError("Expected an adaptive icon");
+        Bitmap image=Bitmap.createBitmap(288,288,Bitmap.Config.ARGB_8888);
+        icon.setBounds(0,0,288,288);
+        icon.draw(new Canvas(image));
+        checkMark("launcher",image);
+        image.recycle();
     }
     private void silence(File file)throws IOException{
         int size=60*8000*2;
@@ -80,6 +113,7 @@ public final class PlayerSmoke extends Instrumentation {
         File file=new File(ctx.getCacheDir(),scratch+".wav");
         String failure=null;
         try{
+            checkLauncher(ctx);
             silence(file);
             ctx.getSharedPreferences(scratch+"-old",0).edit().putString("songs","[\"radio:pop\",\"yt:old\"]")
                 .putString("history","[\"radio:efm\",\"content://test\"]").commit();
@@ -116,6 +150,7 @@ public final class PlayerSmoke extends Instrumentation {
             await("First playback",()->app.playing("radio:east")&&connections==1&&app.service.position()>150);
             runOnMainSync(()->{controller=app.getMediaController();app.expand();app.service.setTimer(15);});
             await("Full player",()->app.expanded&&app.service.remaining()==15&&store.recent.get(0).equals("radio:east"));
+            checkMark("artwork",controller.getMetadata().getBitmap(MediaMetadata.METADATA_KEY_ART));
             preview("player");
             runOnMainSync(()->{app.service.setTimer(0);app.collapse();});
             preview("mini");

@@ -3,6 +3,9 @@ package dev.felisanod.melodi;
 import android.app.*;
 import android.content.*;
 import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.media.*;
 import android.media.session.*;
 import android.os.*;
@@ -26,6 +29,7 @@ public final class PlaybackService extends Service {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private Future<?> titleTask;
     private MediaSession session;
+    private Bitmap artwork;
     private AudioManager manager;
     private AudioFocusRequest focus;
     private PendingIntent open;
@@ -69,6 +73,7 @@ public final class PlaybackService extends Service {
     @Override public void onCreate(){
         super.onCreate();
         store=RadioStore.get(this);
+        artwork=radioArtwork();
         NotificationChannel channel=new NotificationChannel(CHANNEL,"Radio",NotificationManager.IMPORTANCE_LOW);
         channel.setShowBadge(false);
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
@@ -88,6 +93,17 @@ public final class PlaybackService extends Service {
             @Override public void onSkipToNext(){skip(1);}
             @Override public void onSkipToPrevious(){skip(-1);}
         },main);
+    }
+    private Bitmap radioArtwork(){
+        // Media controls use square artwork without the launcher's outer 18dp mask margin.
+        int size=256,inset=size/4;
+        Bitmap bitmap=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888);
+        Canvas canvas=new Canvas(bitmap);
+        canvas.drawColor(getColor(R.color.radio_background));
+        Drawable wave=getDrawable(R.drawable.radio_wave);
+        wave.setBounds(-inset,-inset,size+inset,size+inset);
+        wave.draw(canvas);
+        return bitmap;
     }
     void onFocusChange(int change){
         switch(change){
@@ -233,11 +249,12 @@ public final class PlaybackService extends Service {
         if(canSkip) actions|=PlaybackState.ACTION_SKIP_TO_NEXT|PlaybackState.ACTION_SKIP_TO_PREVIOUS;
         int code=playing?PlaybackState.STATE_PLAYING:active()?PlaybackState.STATE_BUFFERING:PlaybackState.STATE_PAUSED;
         session.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,station.name)
+            .putBitmap(MediaMetadata.METADATA_KEY_ART,artwork)
             .putString(MediaMetadata.METADATA_KEY_ARTIST,status()).putLong(MediaMetadata.METADATA_KEY_DURATION,-1).build());
         session.setPlaybackState(new PlaybackState.Builder().setActions(actions)
             .setState(code,PlaybackState.PLAYBACK_POSITION_UNKNOWN,playing?1:0).build());
         Notification.Builder n=new Notification.Builder(this,CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_media_play).setColor(0xff008477)
+            .setSmallIcon(R.drawable.ic_radio_status).setLargeIcon(artwork).setColor(0xff008477)
             .setContentTitle(station.name).setContentText(status())
             .setCategory(Notification.CATEGORY_TRANSPORT).setOnlyAlertOnce(true).setShowWhen(false)
             .setOngoing(active()).setContentIntent(open).setDeleteIntent(command("stop"))
